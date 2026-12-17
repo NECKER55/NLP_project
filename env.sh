@@ -4,7 +4,7 @@ _root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 export PSI_HOME="$_root/.cache/psi0"          # checkpoints (cache/checkpoints) and demonstrations (data/simple)
 export DATA_HOME="$PSI_HOME/data"
 export HF_HOME="$_root/.cache/huggingface"    # Qwen3-VL config and processor
-export PYTHONPATH="$_root/lib"
+export PYTHONPATH="$_root/lib:$_root/.deps"        # .deps: matplotlib, see requirements.txt
 export TOKENIZERS_PARALLELISM=false
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 source "$_root/.venv-psi0/bin/activate"
