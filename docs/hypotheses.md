@@ -43,3 +43,56 @@ La prima esecuzione di E0 non passava due controlli. Cause trovate e rimedi:
 
 9. **Più rumori per coppia.** In alcuni frame la policy ha due modi d'azione (`D_seed` alto) e un arrotondamento bf16 può far cambiare modo a un singolo rumore (distanze fino a 0,4 tra due calcoli equivalenti, contro 0,002 di norma). Perciò ogni `D` è la media su K rumori iniziali, gli stessi in tutte le condizioni: K = 8 in E1, K = 4 in E2 ed E3. Il controllo in batch guarda l'errore medio sulle coppie valide (< 2% di `D(a_B)`), non il caso peggiore su un rumore.
 10. **Frame casuale C (E0.3).** Un frame qualsiasi dello stesso task a volte chiede già la stessa azione di A: allora copiarlo "recupera" senza che il controllo dica nulla. C si estrae a caso tra i frame con `D(a_C) ≥ D(a_B)`, e i controlli si valutano solo su coppie valide.
+
+---
+
+# Ipotesi del Passo 2 (accel), fissate prima dei rollout — 26/12/2026
+
+Soglie copiate da `TODO_TRACK6.md` §13.
+
+## H4 — L'accel distingue gli episodi falliti dai riusciti (E7)
+Unità: episodio; punteggio = picco del CUSUM; `Test_Fail` contro `Holdout_OK`, un task alla volta.
+- **Supportata se** AUROC ≥ 0,85, detection ≥ 80% e falsi allarmi ≤ 10% in almeno 2 task su 3, battendo le baseline (durata, norma del chunk, dispersione).
+- **Smentita se** AUROC < 0,75, oppure non batte la baseline di durata/fase.
+- **Inconclusa** negli altri casi o con IC troppo larghi.
+
+## H5 — L'allarme scatta poco dopo l'onset (E7)
+- **Supportata se** sugli episodi con onset annotato la mediana del ritardo è ≤ 4 chiamate, con detection ≥ 80% e FPR ≤ 10%.
+- **Smentita se** la mediana è > 10 chiamate o la detection < 50%.
+- **Inconclusa se** IQR > 8 chiamate senza causa identificata.
+
+## Scelte fissate
+1. **Configurazione unica** per calibrazione e test: MuJoCo, RTC di training, `action_exec_horizon` 20 (chunk di 30, 10 righe congelate), 10 passi di denoising, checkpoint 40000, 3 campioni per chiamata (solo per la baseline dispersione: le azioni eseguite non cambiano). Senza RTC nei rollout esplorativi di VLA-harness non c'era nessun successo, quindi nessuna calibrazione possibile.
+2. **accel** sui primi 9 passi di denoising, sulle righe eseguite **e generate** (10-19; 0-19 alla prima chiamata), tutte le 36 dimensioni.
+3. **CUSUM** c = 0,25; soglia conformal α = 0,1; una calibrazione per task.
+4. **Divisione** (per task, seme 0): successi mescolati, `max(9, metà)` in `Cal_OK`, il resto in `Holdout_OK`; tutti i fallimenti in `Test_Fail`. Task con meno di 9 successi in calibrazione o senza successi tenuti fuori: esclusi da H4/H5.
+5. **Ritardo** = chiamata dell'allarme − chiamata dell'onset. `timely` 0-4, `late` > 4, `early` < 0 (non conta come ritardo, si riporta a parte).
+6. **Baseline `disagreement` non usata:** con l'RTC di training le righe in comune tra due chunk consecutivi sono quelle congelate, quindi coincidono per costruzione.
+7. **Onset** annotato sui video prima di calcolare qualsiasi accel sugli episodi (`docs/annotation_guide.md`).
+
+## Modifica del 26/12/2026 — H4 a parità di lunghezza
+Decisa dopo aver visto esiti e durate della pilota (i successi finiscono quasi tutti in 200-220 step, i fallimenti arrivano quasi tutti a 800) e **prima** di calcolare accel su qualsiasi rollout. Sostituisce il punteggio di H4.
+
+- **Perché.** Il CUSUM accumula nel tempo: un episodio lungo può superare la soglia solo perché è lungo, e la durata da sola separa quasi perfettamente le due classi.
+- **Orizzonte D** (per task): quantile conforme (α = 0,1) delle durate, in chiamate, dei successi in `Cal_OK`. Dopo D basta un orologio per dire che qualcosa non va.
+- **Verdetto principale di H4:** calibrazione e test sulle sole prime D chiamate di ogni episodio. Soglie di H4 invariate. La condizione "batte la durata" diventa: accel segnala **prima** di D, cioè quando l'orologio non ha ancora detto nulla.
+- **Secondari:** episodi interi; numero di fallimenti con onset dopo D (nel verdetto principale restano come fallimenti, ma l'onset non è osservabile).
+- **H5** resta sugli episodi interi (il ritardo si misura dall'onset).
+- **Scartato:** ricampionare ogni episodio allo stesso numero di istanti sul tempo normalizzato. Richiede di conoscere la durata finale, quindi non è calcolabile in tempo reale, e confronta fasi diverse del task. Resta solo come grafico descrittivo (E8-B).
+
+## Dimensione del campione (stessa data)
+10 + 10 + 15 è il minimo, non l'obiettivo. Per task: almeno 30 successi in `Cal_OK` + `Holdout_OK` (meglio 50) e almeno 20 fallimenti, da una griglia di livelli, condizioni e semi fissata prima e usata per intero. I rollout della pilota fanno parte del campione (stessa configurazione).
+
+## Seconda modifica del 26/12/2026 — ammissione dei task, divisione e lunghezza comune
+Fatta **prima** di annotare e di calcolare accel su qualsiasi rollout.
+
+- **Ammissione a H4/H5** (per task): almeno 9 successi in `Cal_OK` **e** 9 in `Holdout_OK`, cioè almeno 18 successi. Sostituisce la scelta 4 sopra.
+- **Divisione:** successi mescolati (seme 0), metà in `Cal_OK` e metà in `Holdout_OK` (se dispari, quello in più va in `Holdout_OK`). Si applica una volta sola, a campagna finita, su tutti gli episodi, pilota compresa.
+- **Una sola lunghezza comune:** D, il quantile conforme delle durate dei successi di `Cal_OK`. Vale per H4 (E7), per la sensibilità (E6) e per il confronto con e senza CUSUM (E8-C). Il taglio alla durata mediana che era in E8-B è tolto.
+- **E8-B** resta descrittivo (correlazione durata/picco, accel su tempo normalizzato): nessun verdetto.
+
+## Griglia della campagna, fissata il 26/12/2026 dopo la pilota (esiti visti, accel mai calcolato)
+- **BendPick e OpenTrashCan:** livello 0, condizioni 0-9, semi 0-9 (100 rollout per task), usati tutti. I 5 rollout della pilota ne fanno parte.
+- **XMovePick:** SIMPLE manda "bend to pick up the cracker box", il checkpoint è addestrato su "move forward to pick up the cracker box". Si usa il testo di addestramento; i 5 rollout fatti con quello di SIMPLE sono scartati. Se la prova (condizioni 0-4, seme 0) dà almeno 2 successi, stessa griglia degli altri.
+- **BendHandover, HugContainer, Locomotion:** 0 successi su 5 nella pilota, fuori da H4/H5. La scelta dei task dipende dall'esito: va dichiarato.
+- Se a griglia finita mancano successi o fallimenti, si aggiungono semi (10 in su) a tutte le condizioni del task, e si dichiara.

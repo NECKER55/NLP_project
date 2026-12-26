@@ -237,6 +237,8 @@ Per ogni frame: azione con layer saltati (4 layer per volta), per le 7 finestre.
 | **Smentita se** | Mediana del ritardo **> 10 chiamate**, o detection **< 50%**. |
 | **Inconclusa se** | Ritardo molto disperso (IQR > 8 chiamate) senza causa identificata. |
 
+> **Modifica del 26/12/2026** (dettagli in `docs/hypotheses.md`): H4 si valuta su successi e fallimenti tagliati alla stessa lunghezza D (quantile conforme delle durate dei successi di `Cal_OK`). Un task entra in H4/H5 solo con almeno 9 successi in `Cal_OK` e 9 in `Holdout_OK`.
+
 ## 14. Cosa riusare e cosa scrivere
 
 ### Ricetta da copiare da VLA-harness (si riscrive e si prova da zero)
@@ -267,6 +269,7 @@ Per ogni frame: azione con layer saltati (4 layer per volta), per le 7 finestre.
 | **E8** | **Prova e controprova (MuJoCo)**: **(A)** FPR su `Holdout_OK` e su **onset placebo** (chiamata finta su episodi riusciti con stessa regola di ritardo); **(B)** correlazione durata/fase vs picco CUSUM e allineamento su tempo normalizzato (`0–100%` via `np.interp`/bin); **(C)** ablazione `accel` grezzo vs `accel + CUSUM` focalizzata su *non becca* e *in ritardo* (incluso conteggio reset a 0). Nota qualitativa opzionale: *confident wrong* (es. istruzione errata) come limite noto del metodo, non come test principale | **H4, H5**, falsi positivi |
 | **E9-Isaac** | **Controllo finale esterno su Isaac (solo replica/confronto di dominio)**: come si comporta il monitor (con calibrazione/soglia dedicata su Isaac, **mai** mescolata con quella di MuJoCo) sui frame di Isaac per verificare se il pattern regge con texture ricche | Esternalità di dominio (non altera il verdetto H4/H5 su MuJoCo) |
 
+- **Modifica del 26/12/2026:** in E8-B la parte su durata/fase è solo descrittiva; il confronto a parità di lunghezza è il verdetto principale di H4 (E7).
 - **"Confident wrong" (nota di limite).** Come già noto in letteratura per `accel`, il segnale misura l'incertezza dell'expert e può non intercettare errori semantici eseguiti con sicurezza.
 
 ---
