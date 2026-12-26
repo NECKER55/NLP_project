@@ -1,1 +1,24 @@
 /README.it.md
+
+# Run outputs (small tables and figures are kept in results/)
+outputs/
+__pycache__/
+*.pyc
+.pytest_cache/
+.deps/
+
+
+# document results to ignore at the moment
+e0_e4_report.aux
+e0_e4_report.log
+e0_e4_report.out
+e0_e4_report.pdf
+e0_e4_report.synctex.gz
+e0_e4_report.tex
+e0_e4_report.toc
+step1_results.md
+
+# Standalone environment (scripts/setup/)
+.venv-psi0/
+.cache/
+materials/

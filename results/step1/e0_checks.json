@@ -1,0 +1,64 @@
+{
+ "checkpoints": {
+  "BendPick": "g1wholebodybendpickteleop-v0.simple.flow1000.cosine.lr1.0e-04.b128.gpus8.2605230955",
+  "BendHandover": "g1wholebodybendhandoverteleop-v0.simple.flow1000.cosine.lr1.0e-04.b128.gpus8.2605191539",
+  "Locomotion": "g1wholebodylocomotionpickbetweentablesteleop-v0.simple.flow1000.cosine.lr1.0e-04.b64.gpus4.2604081126",
+  "OpenTrashCan": "g1wholebodyopentrashcanteleop-v0.simple.flow1000.cosine.lr1.0e-04.b128.gpus8.2605291607",
+  "HugContainer": "g1wholebodypickandplaceandhugcontainerteleop-v0.simple.flow1000.cosine.lr1.0e-04.b128.gpus8.2604280201",
+  "XMovePick": "g1wholebodyxmovepick-v0.simple.flow1000.cosine.lr1.0e-04.b128.gpus8.2604022205"
+ },
+ "checks": [
+  {
+   "check": "layer loop = authors' forward, bit for bit",
+   "passed": true
+  },
+  {
+   "check": "chunk = Psi0Model.predict_action, bit for bit",
+   "passed": true
+  },
+  {
+   "check": "E0.1 identity patch, bit for bit (28 sites x 3 groups x 6 tasks)",
+   "passed": true
+  },
+  {
+   "check": "E0.1 identity patch in a batch: mean rounding below 2% of D(a_B)",
+   "passed": true,
+   "mean_share": 0.010685394780820147,
+   "worst_pair": 0.03378709513913061
+  },
+  {
+   "check": "E0.2 determinism, bit for bit",
+   "passed": true
+  },
+  {
+   "check": "whole stream of A copied into B after the last deepstack restores a_A, bit for bit",
+   "passed": true
+  },
+  {
+   "check": "same instruction -> same text embeddings",
+   "passed": true
+  },
+  {
+   "check": "E0.3 random frame: mean R of the img patch <= 0.1",
+   "passed": true,
+   "pairs": 30,
+   "R_random": -0.38124293054147845,
+   "R_random_median": -0.05188447385702977,
+   "R_right": 0.6289321662583406
+  },
+  {
+   "check": "E0.5 no episode in both train and test",
+   "passed": true
+  },
+  {
+   "check": "E0.4 probe with shuffled labels is at chance (1/6, within 0.05)",
+   "passed": true,
+   "true": 1.0,
+   "shuffled": 0.17930555555555555
+  },
+  {
+   "check": "metrics: R(a_A) = 1, R(a_B) = 0, interval contains the mean",
+   "passed": true
+  }
+ ]
+}
