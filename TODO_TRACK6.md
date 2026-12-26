@@ -1,11 +1,6 @@
 # Track 6 su Psi0 — Passo 1: dove sta l'informazione? · Passo 2: accel in tempo reale · Passo 3: Csteer (COAST)
 
-Ultimo aggiornamento: 2026-12-15. Codice di partenza: `~/Desktop/VLA-harness` (`lib/psi0`, `scripts/psi0`).
-Modello: **Psi0** (umanoide Unitree G1; VLM Qwen3-VL-2B con 28 layer + action expert a flow-matching con 6 blocchi). Reference paper: Grant et al., *Not All Features Are Created Equal* (`REFERENCE_PAPER.md`).
-
 **Questo file contiene i Passi 1, 2 e 3** (Passo 2 dal §11, Passo 3 dal §18).
-
-> Scadenza dell'esame: non nota. Le settimane sotto sono contate da lunedì 14 dic 2026 e sono una stima, non un vincolo.
 
 ---
 
@@ -32,7 +27,7 @@ Le usiamo come punto di partenza, senza ridimostrarle. **Vanno però citate come
 | Il controllo giusto per un'iniezione è una direzione **casuale di pari norma** (App. C.3). | Lo riusiamo come controllo base. |
 
 Il paper **non** dice che l'informazione stia nei primi layer: dice che un singolo punto (L16/17 dell'expert di π0.5) contiene il programma motorio. Il "primi layer del VLM di Psi0" è quindi **nostro**.
-
+**ATTENZIONE: IL PAPER EFFETTUA UN'ANALISI LAYER PER LAYER NELL'ACTION EXPERT NON VLM COME FACCIAMO NOI**
 ---
 
 ## 2. Glossario (solo i termini usati qui)
@@ -61,8 +56,8 @@ Il modello è una **catena di montaggio**: immagine + testo + posizione del robo
 
 | Fonte | Cosa contiene | Uso nel **Passo 1** | Uso dopo |
 |---|---|---|---|
-| **Isaac, episodi di successo** (già registrati) | Frame della camera head, stato del robot, istruzione, per ogni chiamata al modello | **Tutto il Passo 1.** Si rigiocano i frame e si calcola **cosa avrebbe predetto Psi0** (come `replay_demonstrations.py`). Nessun simulatore in esecuzione. | Riferimento "normale" per accel e steering |
-| **MuJoCo, rollout completi** | Episodi chiusi (il modello agisce) | **Non nel nucleo.** Solo un controllo finale opzionale (§8, E5) per dire se il risultato regge su immagini diverse. | **Steering** (Passo 3): serve il ciclo chiuso |
+| **Isaac, episodi di successo** (già registrati) | Frame della camera head, stato del robot, istruzione, per ogni chiamata al modello | **Tutto il Passo 1.** Si rigiocano i frame e si calcola **cosa avrebbe predetto Psi0** (come `replay_demonstrations.py`). Nessun simulatore in esecuzione. | Controllo finale/replica esterna del Passo 2 (dopo il nucleo MuJoCo); ablazione facoltativa Passo 3 |
+| **MuJoCo, rollout completi** | Episodi chiusi (il modello agisce) | **Non nel nucleo.** Solo un controllo finale opzionale (§8, E5) per dire se il risultato regge su immagini diverse. | **Passo 2 (nucleo)** e **Passo 3 (steering)**: serve il ciclo chiuso |
 
 **Cosa significa "offline" (e il suo limite).** Il modello vede frame già registrati; l'azione che predice **non cambia il mondo**. Va bene per chiedersi "dove sta l'informazione nel modello", perché misuriamo la *predizione*, non il successo. Non permette di dire "il robot ce la fa / non ce la fa". **Va dichiarato nel paper come limite.**
 
@@ -185,16 +180,6 @@ Per ogni frame: azione con layer saltati (4 layer per volta), per le 7 finestre.
 | Sonde | `lib/psi0/probe.py`, `scripts/psi0/train_probe.py` (verificare che esistano e funzionino sul branch usato; altrimenti commit `e87edf9`) | E4. Preferire **sonde lineari**. |
 | Struttura `lib/` + `scripts/` | tutto | Coincide con la richiesta del corso (moduli, niente notebook monolitico). |
 
-### Da scrivere
-| # | Cosa | Dettagli |
-|---|---|---|
-| **P1** | **Verifica del formato dati** | Per ogni chiamata: immagine head, stato, istruzione, rumore usato. Elenco task/episodi disponibili. |
-| **P2** | **Hook di scrittura** | Patch di un gruppo di token a un layer, e layer skip. Sui layer Qwen3-VL (`forward_hook` o sostituzione del modulo: da verificare). **Test di identità obbligatorio (E0.1).** |
-| **P3** | **Rumore fisso e iniettabile** | Un rumore iniziale scelto da noi, passato a tutte le chiamate di un confronto. |
-| **P4** | **Selezione delle coppie** | Genera le coppie (A,B), calcola `D_seed`, scarta quelle sotto soglia. |
-| **P5** | **Calcolo di `R`, IC per episodio, tabelle e figure** | Bootstrap sugli episodi. |
-| **P6** | **Verifica dell'architettura** *(importante)* | Capire **come l'expert legge il VLM**: solo l'ultimo layer, o ogni layer del VLM (come in π0)? Se l'expert legge il VLM a ogni layer, patchare un layer iniziale altera ciò che l'expert legge anche in modo diretto, e **l'interpretazione di H1 cambia**. Si controlla leggendo il codice di Psi0 *prima* di E2. |
-
 ---
 
 ## 8. Rischi e limiti da dichiarare
@@ -208,55 +193,7 @@ Per ogni frame: azione con layer saltati (4 layer per volta), per le 7 finestre.
 
 ---
 
-## 9. Calendario (stima: 3 settimane per il Passo 1)
-
-### W1 · 14-20 dic — Setup e verifica
-- [x] Reference paper scelto: Grant et al. (`REFERENCE_PAPER.md`). **Da fare:** verificare la sede su OpenReview.
-- [ ] **P1** Formato dati, lista task/episodi, numero di frame.
-- [ ] **P6** Leggere il codice di Psi0: come l'expert legge il VLM, nome dei layer.
-- [ ] Scrivere `docs/hypotheses.md` con H1-H3, soglie, convenzioni (L0-9/L18-27), controlli — **prima di E1**.
-- [ ] Nuovo branch da `develop` (es. `feature/track6-step1`).
-- **Uscita:** ipotesi firmate, dati verificati.
-
-### W2 · 21-27 dic — Strumenti e controlli (E0, E1)
-- [ ] **P2, P3, P4** Hook, rumore fisso, selezione coppie.
-- [ ] **E0** tutti e 5 i controlli passati.
-- [ ] **E1** `D_seed`, coppie valide.
-- **Gate:** se E0.1 (identità) non è bit a bit, **non si procede**.
-- (Settimana corta per le feste: nessuna fretta, ma E0 non si salta.)
-
-### W3 · 28 dic-3 gen — Esperimenti (E2, E3, E4)
-- [ ] **E2** patching (parte principale); **E3** skip; **E4** sonde, norma, CKA.
-- [ ] **P5** Tabelle e figure (curve `R(layer)` per gruppo; `D_skip(finestra)`; sonda sullo stesso asse).
-- **Uscita:** una risposta (sì/no/inconcludente) a H1, H2, H3 con IC.
-- **Gate:** se E2 non mostra localizzazione, H1 si scrive come **smentita**: è un risultato valido.
-
-### Dopo
-- **Passo 2** (accel): §11-§17, W4-W5.
-- **Passo 3** (Csteer / COAST): §18-§25, W6-W8. Usa la metrica `R` del Passo 1 e le corruzioni del Passo 2.
-
----
-
-## 10. Cosa chiede il corso (README) e dove è coperto
-
-| Richiesta (Track 6 + istruzioni generali) | Dove |
-|---|---|
-| Fenomeno circoscritto e misurabile | §1 (distanza tra azioni predette), §5 |
-| Ipotesi meccanicistica **falsificabile**, dichiarata prima, con cosa la smentirebbe | §4 (soglie e condizioni di smentita) |
-| Evidenza **causale**, non solo sonde/attribuzione | E2 (patching), E3 (skip). Le sonde (E4) sono confronto, non prova. |
-| Controlli e baseline: componenti casuali, input corrotti, più prompt/esempi | E0.3, E0.4, E2 (controlli), ≥3 task, coppie per episodio |
-| Limiti dichiarati; spiegazione parziale onesta | §8 |
-| Trappole: mappe d'attenzione o accuratezza di sonda come spiegazione; fenomeno non misurabile; un solo template | Sonde mai usate da sole; metrica in §5; ≥3 task |
-| Reference paper da sede ammessa, spiegato e superato | `REFERENCE_PAPER.md` (NeurIPS 2026 da verificare) |
-| Il lavoro è una **spiegazione dall'interno, non uno strumento** (Overview Track 6) | Il meccanismo è il **Passo 1** (patching, skip, sonde). Il Passo 2 è un'applicazione di misura (accel come segnale di errore, H4-H5), dichiarata come tale; non pretende di spiegare il modello. |
-| Intervento causale con controlli (steering) | Passo 3: controlli casuale ortogonale, CAA, β=0, solo-¬fallimento, "nessun danno" su input puliti (E14) |
-| Paper LaTeX 4-8 pagine; repo GitHub riproducibile; slide inglese 10 min con paper + lavoro proprio; dichiarazione sull'uso dell'IA | Da preparare dopo i Passi 2-3; per ora raccogliere figure e tabelle |
-
-
----
----
-
-# PASSO 2 — accel: capire in tempo reale se il robot sta sbagliando
+# PASSO 2 — accel: capire in tempo reale se il robot sta sbagliando (MuJoCo-first)
 
 ## 11. Perché lo introduciamo (i passaggi del ragionamento)
 
@@ -266,7 +203,7 @@ Per ogni frame: azione con layer saltati (4 layer per volta), per le 7 finestre.
 4. **Perché "in tempo reale" è davvero realistico.** Per ogni chiamata (circa ogni mezzo secondo) si calcola un numero da 10 vettori già in memoria, poi un contatore (CUSUM) lo accumula. Nessun modello extra, nessun campionamento ripetuto (la *dispersione* ne richiede almeno 2 in più per chiamata).
 5. **Che posto ha nella tesi.** Il Passo 1 è la parte meccanicistica; il Passo 2 è una **misura applicata**: dimostra che dall'interno dell'expert si può leggere, in tempo reale, quando il robot sta sbagliando. Non spiega *perché* l'accel sale; lo si dichiara tra i limiti (§16).
 6. **Perché ci servirà dopo.** Nel Passo 3 (steering) serve un *esito denso*: un numero per ogni chiamata che dica "sta andando meglio o peggio" senza dover contare i successi di pochi episodi. L'accel è questo numero.
-7. **Due trappole da evitare fin dall'inizio.** (a) Isaac e MuJoCo hanno immagini diverse: se confronto successi Isaac con fallimenti MuJoCo, il segnale potrebbe separarli solo per il *rendering* e non per l'incertezza. Quindi la prova principale usa frame **dello stesso simulatore**, con un disturbo applicato da noi (§13). (b) Un allarme "a fine episodio" non serve a un robot: va misurato anche il **quando** (il ritardo dopo l'inizio del fallimento).
+7. **Perché tutto il nucleo è solo su MuJoCo.** Su Isaac ci sono le texture e il rendering fotorealistico, su MuJoCo no: mischiare i due domini confonde l'incertezza del modello con l'estetica del rendering. Quindi **calibrazione, soglia, diagnosi e controprove del Passo 2 si fanno direttamente su MuJoCo**, da un'unica campagna di rollout in ciclo chiuso. I frame di Isaac restano **solo** per un controllo esterno finale (§15.4 / E10-Isaac), separato dal verdetto principale.
 
 > **Tutto il Passo 2 si fa come se non fosse mai stato fatto.** Non si riprendono né si riverificano risultati precedenti. VLA-harness (`lib/psi0/alarms.py`, `docs/progress.MD`) serve solo come **ricetta**: da lì si copiano le formule e i parametri (prefisso p = 9 di 10 passi, slack c = 0,25, righe = quelle eseguite, α = 0,1), e si guarda come sono state fatte le cose per non reinventarle. I numeri di quel repo **non** entrano nel paper come nostri.
 
@@ -278,39 +215,27 @@ Per ogni frame: azione con layer saltati (4 layer per volta), per le 7 finestre.
 |---|---|---|
 | **accel** (`accel_signal`) | Per ogni chiamata: `p · Σ‖v_i − v_{i−1}‖ / Σ‖v_i‖` sulle velocità dei primi p passi di denoising, solo sulle righe del chunk che vengono davvero eseguite. Non dipende dalla scala delle azioni. | p = 9 (l'ultimo passo è rumoroso), righe = `action_exec_horizon` |
 | **CUSUM** (`cusum`) | Contatore `S_t = max(0, S_{t−1} + accel_t − μ₀ − 0,25σ)`: somma solo l'**eccesso persistente** sopra il livello normale; un picco isolato viene riassorbito. Allarme se `S_t > η`. | c = 0,25 |
-| **Soglia conformal** (`conformal_peak_threshold`) | Da M episodi **normali**: μ₀ e σ = media e deviazione di accel; ogni episodio ridotto al picco del suo CUSUM; η = r-esimo picco più piccolo, `r = ⌈(M+1)(1−α)⌉`. Se un nuovo episodio normale è "scambiabile" con quelli di calibrazione, la probabilità di falso allarme è ≤ α. | α = 0,1 → **M ≥ 9** (con meno, la soglia è infinita) |
+| **Soglia conformal** (`conformal_peak_threshold`) | Da M episodi **normali** MuJoCo (`Cal_OK`): μ₀ e σ = media e deviazione di accel; ogni episodio ridotto al picco del suo CUSUM; η = r-esimo picco più piccolo, `r = ⌈(M+1)(1−α)⌉`. Se un nuovo episodio normale è "scambiabile" con quelli di calibrazione, la probabilità di falso allarme è ≤ α. | α = 0,1 → **M ≥ 9** (con meno, la soglia è infinita) |
 
-**Parole nuove:** *campo di velocità* (cosa l'expert predice a ogni passo di denoising), *onset* (la chiamata in cui il fallimento comincia), *falso allarme* (allarme su un episodio normale), *ritardo* (secondi tra onset e allarme), *scambiabile* (episodi normali "tutti dello stesso tipo": è l'ipotesi dietro la garanzia).
+**Parole nuove:** *campo di velocità* (cosa l'expert predice a ogni passo di denoising), *onset* (la chiamata in cui il fallimento comincia, se identificabile), *falso allarme* (allarme su un episodio normale), *ritardo* (chiamate/secondi tra onset e allarme), *scambiabile* (episodi normali "tutti dello stesso tipo": è l'ipotesi dietro la garanzia).
 
 ---
 
-## 13. Le due ipotesi del Passo 2 (da scrivere in `docs/hypotheses.md` **prima** dei dati)
+## 13.Le due ipotesi del Passo 2 (solo MuJoCo)
 
-Si leggono come: **H4 = "se"**, **H5 = "quando"**.
-
-**Setup comune:** calibrazione per task su M episodi normali (Isaac, riproduzione offline: *stopgap* dichiarato, vedi §16), test su episodi **diversi dalla calibrazione**. Tre task come nel Passo 1.
-
-### H4 — Se: l'accel distingue un episodio sbagliato da uno normale, anche a parità di rendering
-Test su **corruzioni controllate** di frame Isaac (stessa sorgente, stesso rendering): (a) **disturbo fotometrico** a 3 intensità (luminosità/contrasto/gamma), (b) **istruzione sbagliata** (frame del task A, istruzione del task B). Più, come replica, i **fallimenti naturali MuJoCo** (confondibili con il rendering: non sostengono l'ipotesi da soli).
-
+### H4 — Se: l'accel distingue gli episodi `fail` di MuJoCo da `Holdout_OK`
 | | |
 |---|---|
-| **Supportata se** | Con corruzione media/forte, AUROC per episodio (picco CUSUM) **≥ 0,9**, e con la soglia conformal: **detection ≥ 80%** con **falsi allarmi ≤ 10%** sugli episodi normali tenuti fuori, in **≥ 2 task su 3**. |
-| **Smentita se** | AUROC **< 0,75** con corruzione forte nonostante rendering uguale: il segnale era l'artefatto Isaac/MuJoCo. |
-| **Inconclusa se** | Funziona solo per un tipo di corruzione, o solo su un task. |
-
-> **Possibile risultato interessante:** *istruzione sbagliata* può **non** alzare l'accel (il modello esegue "con sicurezza" la cosa sbagliata: nel paper di riferimento, π0.5 con attivazioni iniettate segue il programma sbagliato nel 99,6% dei casi). Se succede, è un **limite vero** dell'accel (vede l'incertezza dell'expert, non l'errore del VLM) e va scritto così.
+| **Supportata se** | Su `Test_Fail` vs `Holdout_OK` (stesso simulatore e rendering), AUROC per episodio (picco CUSUM) **≥ 0,85**, con **detection ≥ 80%** e **falsi allarmi ≤ 10%** in **≥ 2 task su 3**, battendo le baseline banali. |
+| **Smentita se** | AUROC **< 0,75** su `Test_Fail` vs `Holdout_OK`, oppure non batte le baseline di durata/fase (`call_idx`). |
+| **Inconclusa se** | Variabilità elevata tra task o campione troppo ridotto per IC informativi. |
 
 ### H5 — Quando: l'allarme scatta poco dopo l'inizio del fallimento (non solo "a fine episodio")
-Sapere che un episodio è anomalo non basta: serve sapere *quando* comincia. Qui l'**onset è noto per costruzione**: si prende un episodio normale e **da una chiamata t₀ in poi** si applica la corruzione.
-
 | | |
 |---|---|
-| **Supportata se** | Mediana del ritardo **≤ 4 chiamate** (circa 2 s) dall'onset, con falsi allarmi ≤ 10% e detection ≥ 80%. |
-| **Smentita se** | Mediana del ritardo **> 10 chiamate**, o detection **< 50%**: l'accel dice "anomalo" solo con molto ritardo, quindi **non è un allarme in tempo reale**. |
-| **Inconclusa se** | Ritardo molto variabile (IQR > 8 chiamate) e senza una causa riconoscibile. |
-
----
+| **Supportata se** | Sugli episodi di `Test_Fail` con `onset_call` noto, mediana del ritardo **≤ 4 chiamate** dall'onset, con detection ≥ 80% e FPR ≤ 10%. |
+| **Smentita se** | Mediana del ritardo **> 10 chiamate**, o detection **< 50%**. |
+| **Inconclusa se** | Ritardo molto disperso (IQR > 8 chiamate) senza causa identificata. |
 
 ## 14. Cosa riusare e cosa scrivere
 
@@ -325,59 +250,40 @@ Sapere che un episodio è anomalo non basta: serve sapere *quando* comincia. Qui
 ### Da scrivere
 | # | Cosa | Dettagli |
 |---|---|---|
-| **Q1** | **Registrare le velocità e implementare accel, CUSUM, soglia** | Salvare le velocità dell'expert a ogni chiamata (azioni invariate); scrivere le funzioni in `lib/common`. **Test su dati inventati** (non servono risultati vecchi): velocità su una retta → accel = 0; velocità che si piegano → accel > 0; accel invariante se moltiplico tutte le velocità per una costante; CUSUM assorbe un picco isolato e cresce con un'elevazione persistente; con M < 9 e α = 0,1 la soglia è infinita. |
+| **Q1** | **Registrare le velocità e implementare accel, CUSUM, soglia** | Salvare le velocità dell'expert a ogni chiamata (azioni invariate); scrivere le funzioni in `lib/common`. **Test su dati inventati**: velocità su una retta → accel = 0; velocità che si piegano → accel > 0; accel invariante se moltiplico tutte le velocità per una costante; CUSUM assorbe un picco isolato e cresce con un'elevazione persistente (registrando anche il numero di reset a 0); con M < 9 e α = 0,1 la soglia è infinita. |
 | **Q2** | **Monitor a flusso** (`AccelMonitor`) | Una chiamata alla volta: `update(velocità) → (accel, S_t, allarme)`; usa solo il passato; μ₀, σ, η fissati prima. **Test:** dà **gli stessi valori** (bit a bit) della versione a lotti sullo stesso episodio. |
-| **Q3** | **Integrazione nel server** (opzionale, per la demo) | Il server restituisce `accel`, `cusum`, `allarme` insieme all'azione; **le azioni restano identiche** (come già verificato). Costo da misurare (ms/chiamata). |
-| **Q4** | **Controlli "non è un artefatto"** | Baseline banali: (i) solo il numero di chiamata (fase), (ii) norma del chunk predetto. L'accel deve fare meglio di entrambe. |
-| **Q5** | **Generatore di corruzioni con onset** | Prende un episodio normale e applica la corruzione dalla chiamata t₀. Livelli fotometrici fissati prima; istruzione sbagliata. |
+| **Q3** | **Integrazione nel server** (opzionale, per la demo) | Il server restituisce `accel`, `cusum`, `allarme` insieme all'azione; **le azioni restano identiche**. Costo da misurare (ms/chiamata). |
+| **Q4** | **Controlli "non è un artefatto"** | Baseline banali: (i) numero di chiamata / durata episodio (`call_idx`), (ii) norma del chunk predetto, (iii) `dispersion` e `disagreement`. |
 
 ---
 
-## 15. Esperimenti (E6-E10)
+## 15. Esperimenti (E6–E9 + controllo finale Isaac)
 
 | # | Cosa | Risponde a |
 |---|---|---|
-| **E6** | **Correttezza**: i test su dati inventati di Q1; **equivalenza flusso = lotti** (Q2); azioni identiche con e senza registrazione delle velocità | Base di tutto |
-| **E7** | **Rumore di fondo e calibrazione**: accel dello stesso input con semi diversi; μ₀, σ, η per task; sensibilità a M (5, 9, 20, tutti), p (7-10), c, α | Fiducia nei numeri; limiti della garanzia |
-| **E8** | **Corruzioni controllate con onset noto** (fotometriche a 3 intensità + istruzione sbagliata; onset a metà episodio): AUROC, detection, falsi allarmi, **ritardo**; confronto con `dispersion`, `disagreement` e baseline banali (Q4) | **H4, H5** |
-| **E9** | **Successi e fallimenti naturali in MuJoCo** (rollout completi nuovi, stesso simulatore e rendering, esito reale): AUROC, detection, falsi allarmi, ritardo dall'onset; confronto anche **dentro lo stesso episodio** prima e dopo l'onset. Qui il confondente di rendering non c'è: è la prova più forte di H4 | H4, H5 |
+| **E5** | **Correttezza**: test sintetici di Q1; **equivalenza flusso = lotti** (Q2); azioni identiche con/senza registrazione; scomposizione per gruppo articolare (braccia/mani vs locomozione) e sensibilità ai passi di denoising | Base di tutto |
+| **E6** | **Taratura, rumore di seme e sensibilità** (su `Cal_OK` + replay a seme fisso): variabilità `accel` al variare del seme; stabilità di `μ₀, σ, η` al variare di `M` (5, 9, 20, tutti), `p` (7–10), `c`, `α` | Fiducia nei numeri; limiti della garanzia |
+| **E7** | **Diagnosi fine su `Test_Fail` (MuJoCo)**: tassonomia esplicita di ogni episodio (**True Positive tempestivo**, **Late Alarm / *becca in ritardo***, **False Negative / *non becca***), distribuzione ritardi (mediana/IQR), confronto intra-episodio prima/dopo l'onset, confronto con baseline (Q4) | **H4, H5** |
+| **E8** | **Prova e controprova (MuJoCo)**: **(A)** FPR su `Holdout_OK` e su **onset placebo** (chiamata finta su episodi riusciti con stessa regola di ritardo); **(B)** correlazione durata/fase vs picco CUSUM e allineamento su tempo normalizzato (`0–100%` via `np.interp`/bin); **(C)** ablazione `accel` grezzo vs `accel + CUSUM` focalizzata su *non becca* e *in ritardo* (incluso conteggio reset a 0). Nota qualitativa opzionale: *confident wrong* (es. istruzione errata) come limite noto del metodo, non come test principale | **H4, H5**, falsi positivi |
+| **E9-Isaac** | **Controllo finale esterno su Isaac (solo replica/confronto di dominio)**: come si comporta il monitor (con calibrazione/soglia dedicata su Isaac, **mai** mescolata con quella di MuJoCo) sui frame di Isaac per verificare se il pattern regge con texture ricche | Esternalità di dominio (non altera il verdetto H4/H5 su MuJoCo) |
 
-
-**Metriche** (come in `alarm_metrics` di VLA-harness): detection rate, falsi allarmi, ritardo (s) dall'onset, AUROC per episodio. IC con bootstrap **sugli episodi**.
+- **"Confident wrong" (nota di limite).** Come già noto in letteratura per `accel`, il segnale misura l'incertezza dell'expert e può non intercettare errori semantici eseguiti con sicurezza.
 
 ---
 
 ## 16. Rischi e limiti da dichiarare (Passo 2)
 
-- **Calibrazione "stopgap".** La soglia andrebbe calcolata su successi **in ciclo chiuso**, stesso simulatore e rendering del deployment. Qui si usano riproduzioni offline di episodi Isaac: la garanzia "falsi allarmi ≤ α" è **solo indicativa**.
 - **Pochi episodi di calibrazione.** Per α = 0,1 servono M ≥ 9 per task (il paper originale usa 50). Con M piccolo la soglia è instabile: E7 lo quantifica.
-- **Rendering vs incertezza.** Mescolare successi Isaac e fallimenti MuJoCo confonde segnale e rendering: si confronta solo **dentro lo stesso simulatore** (corruzioni controllate su Isaac in E8; successi vs fallimenti in MuJoCo in E9).
-- **Corruzioni sintetiche ≠ fallimenti veri.** Un'immagine più scura o un'istruzione sbagliata non sono tutti i modi in cui il robot sbaglia. Il risultato vale per quei tipi.
-- **"Confident wrong".** L'accel misura l'incertezza dell'expert: un errore del VLM che l'expert esegue con sicurezza può passare inosservato. Va misurato (istruzione sbagliata), non assunto.
-- **Nessuna spiegazione del perché.** Il Passo 2 mostra che l'accel segnala l'errore, non quale parte del modello lo produce: il legame col meccanismo del Passo 1 non è testato.
-- **Il rumore dell'expert.** L'accel dipende dal rumore iniziale scelto: E7 misura quanto, e il deployment userà rumore casuale.
+- **Durata e fase come confondente.** Se gli episodi `fail` sono più lunghi o bloccati, il CUSUM può accumulare per durata: E9.B lo verifica.
+- **"Confident wrong".** L'accel misura l'incertezza dell'expert: un errore del VLM che l'expert esegue con sicurezza (es. istruzione sbagliata) può finire tra i *non becca*.
+- **Reset del CUSUM.** Un guasto breve o spezzato da reset a `0` può risultare un *non becca* o un *ritardo*.
+- **Nessuna spiegazione del perché.** Il Passo 2 non collega l'accel ai layer del VLM del Passo 1.
+- **Il rumore dell'expert.** L'accel dipende dal seme iniziale: E7 lo misura.
 - **Task diversi, soglie diverse.** Una calibrazione per task (e di nuovo se cambiano horizon, passi di denoising o rendering).
+- **Dominio esterno (Isaac).** Il controllo finale E10-Isaac è separato dalla calibrazione MuJoCo e non sostituisce la prova in ciclo chiuso.
 - **Fonte di accel.** Rao et al. 2026 non è il reference paper principale (sede non verificata): si cita come "altra fonte". Grant et al. non trattano il rilevamento.
 
----
 
-## 17. Calendario del Passo 2 (stima: 2 settimane, dopo il Passo 1)
-
-### W4 · 4-10 gen — Implementazione, test, calibrazione
-- [ ] **Q1/E6** implementare accel, CUSUM, soglia e registrazione delle velocità (copiando la ricetta). **Gate:** test su dati inventati tutti passati.
-- [ ] **Q2** monitor a flusso + test di equivalenza.
-- [ ] **Campagna MuJoCo unica**: generare i rollout completi registrando insieme velocità dell'expert, attivazioni dell'expert (tutti i blocchi, media sui token d'azione, per passo di denoising) e esito. Serve ai Passi 2 e 3. Contare successi/fallimenti per task (§20 del Passo 3). Più gli episodi Isaac di calibrazione.
-- [ ] Aggiungere H4-H5 a `docs/hypotheses.md` **prima** di E8.
-- [ ] **E7** rumore di fondo, calibrazione, sensibilità.
-
-### W5 · 11-17 gen — Esperimenti
-- [ ] **Q5** generatore di corruzioni; **E8** (H4, H5). **E9** (replica MuJoCo).
-- [ ] **E10** costo in tempo reale; **Q3** integrazione nel server (se serve per la demo).
-- **Uscita:** risposta a H4 (se) e H5 (quando) con IC; una figura "accel e CUSUM nel tempo" con l'onset segnato.
-- **Gate:** se H4 è smentita (artefatto del rendering), il Passo 2 si scrive come **risultato negativo onesto** e il Passo 3 non usa l'accel come esito denso.
-
-
----
 ---
 
 # PASSO 3 — Csteer (COAST) su MuJoCo: testare un metodo già dimostrato per trovarne i limiti
@@ -407,7 +313,7 @@ In MuJoCo abbiamo episodi **riusciti e falliti, in ciclo chiuso, con lo stesso r
 | Simulatore | Deterministico per seme | **MuJoCo di SIMPLE non è deterministico** tra le run: confronti non appaiati, servono più episodi |
 | Corpo | Braccio (LIBERO, MetaWorld, DROID) | Umanoide G1, 1 camera |
 
-**Collegamento coi passi precedenti.** Stessi hook di scrittura (P2), stessa campagna MuJoCo del Passo 2 (E9), stessa `R` del §5 dove serve un riferimento pulito.
+**Collegamento coi passi precedenti.** Stessi hook di scrittura (P2), stessa campagna MuJoCo del Passo 2 (E8-E9), stessa `R` del §5 dove serve un riferimento pulito.
 
 ---
 
