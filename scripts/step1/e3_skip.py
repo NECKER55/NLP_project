@@ -71,7 +71,7 @@ def report() -> None:
     est, low, high = (np.array([main_["D_skip"][w][i] for w in summary["windows"]]) for i in range(3))
     ax.bar(range(7), est, 0.62, color=BLUE)
     ax.errorbar(range(7), est, [est - low, high - est], fmt="none", ecolor=INK, elinewidth=1, capsize=2)
-    for y, label in ((main_["D_seed"][0], "another noise, same input"), (reference, "another image of the same task")):
+    for y, label in ((main_["D_seed"][0], "another noise, same input"), (reference, "another image of the same task")): # media tra tutte le immagini del task
         ax.axhline(y, color=MUTED, linewidth=1, linestyle="--")
         ax.text(6.55, y, label, va="bottom", ha="right", fontsize=7.5, color=MUTED)
     ax.set_xticks(range(7), summary["windows"])
@@ -80,6 +80,23 @@ def report() -> None:
     ax.set_ylabel("distance from the normal action")
     save(fig, RESULTS / "e3_skip")
 
+# Dentro una singola metrica m (es. l2/all) e una singola finestra w (es. L0-3):
+#   diff_0 = dist_m(normale_k0, skip_w_k0)
+#   diff_1 = dist_m(normale_k1, skip_w_k1)
+#   diff_2 = dist_m(normale_k2, skip_w_k2)
+#   diff_3 = dist_m(normale_k3, skip_w_k3)
+#   d[frame, w, m] = (diff_0 + diff_1 + diff_2 + diff_3) / 4
+#
+# Con le altre 3 metriche:
+#   Ripeti esattamente lo stesso loop per cos/all, l2/arms_hands e l2/locomotion.
+#   Alla fine hai un tensore d di forma (n_frames, 7_finestre, 4_metriche).
+#
+# late_over_early viene calcolato separatamente su ciascuna delle 4 metriche (mai fuse insieme);
+
+
+# l2/all: quanto sono lontani i due punti nello spazio dei giunti. Se moltiplichi un movimento per $2$ (stessa identica traiettoria, ma il doppio più veloce/ampio), l2/all sale parecchio.
+# cos/all: (o equivalente angolare): guarda solo l'angolo tra $u$ e $v$. Se moltiplichi un movimento per $2$ tenendo la stessa direzione, cos/all resta vicino a 0.
+# l2/arms_hands vs l2/locomotion: impatto su manipolazione vs gambe/base; evita che un solo sotto-sistema mascheri l'altro.
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()

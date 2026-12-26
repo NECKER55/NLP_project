@@ -62,11 +62,11 @@ def main() -> None:
             if i == 0:  # bit for bit, one run at a time
                 one = noise[:1]
                 ref = bench.act(A.states[-1:], state, one)
-                loop.append(torch.equal(A.states[-1], A.native))
+                loop.append(torch.equal(A.states[-1], A.native)) #it checks if our pipeline and the normal vlm produce the same output
                 torch.manual_seed(bench.noise_seed(a, 0))  # the authors draw the same noise from the global generator
                 official = bench.model.predict_action(observations=[[Image.fromarray(bank.images[a])]], states=state, instructions=[bank.instruction(a)],
                                                       num_inference_steps=bench.num_steps, traj2ds=None).cpu().numpy()
-                parity.append(np.array_equal(official, ref))
+                parity.append(np.array_equal(official, ref)) #it checks if our pipeline and the normal psi-zero (then vlm + flow-matching) produce the same output
                 determinism.append(np.array_equal(ref, bench.act(bench.encode(bank.images[a], bank.instruction(a)).states[-1:], state, one)))
                 identity.append(all(np.array_equal(ref, bench.act(bench.run_from_sites(A, [(l, graft(A.states[l], A.states[l], A.group(g)))]), state, one))
                                     for l in range(N_LAYERS) for g in GROUPS))

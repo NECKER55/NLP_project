@@ -31,7 +31,7 @@ class Encoded:
     """Input of the language model for one (image, instruction), and the residual stream of the clean run."""
     embeds: torch.Tensor  # (1, S, D)
     kwargs: dict  # rotary embeddings, mask, ... shared by the layers
-    deepstack: torch.Tensor  # (3, n_img, D)
+    deepstack: torch.Tensor  # (3, n_img, D) from de ViT for the first three layers, they are added to the residual stream to preserve the visual features  
     img: torch.Tensor  # (S,) bool
     states: torch.Tensor | None = None  # (28, S, D), sites 0..27
     native: torch.Tensor | None = None  # (S, D), hidden_states[-1] of the authors' forward
@@ -103,7 +103,7 @@ class Psi0Bench:
 
     @staticmethod
     def noise_seed(row: int, k: int) -> int:
-        return 1000 * row + k
+        return 1000 * row + k #row = the index of the frame used, k = the index of the noise drawn for that frame
 
     def noises(self, row: int, n: int) -> torch.Tensor:
         """The n noises of a frame of the bank, (n, Tp, Da): the same in every condition that has this frame as A."""
@@ -117,10 +117,10 @@ class Psi0Bench:
         inputs = self.inputs(image, instruction)
         seen = {}
 
-        def on_lm(module, args, kwargs):
+        def on_lm(module, args, kwargs): #spy on the input of LLM
             seen["deepstack"], seen["img"] = kwargs["deepstack_visual_embeds"], kwargs["visual_pos_masks"]
 
-        def on_layer(module, args, kwargs):
+        def on_layer(module, args, kwargs): #spy on the first layer
             seen["embeds"], seen["kwargs"] = args[0].clone(), dict(kwargs)
 
         handles = [self.lm.register_forward_pre_hook(on_lm, with_kwargs=True), self.lm.layers[0].register_forward_pre_hook(on_layer, with_kwargs=True)]
@@ -147,10 +147,10 @@ class Psi0Bench:
         return {"input_ids": batch["input_ids"], "attention_mask": batch["input_ids"].ne(processor.tokenizer.pad_token_id),
                 "pixel_values": batch["pixel_values"], "image_grid_thw": batch["image_grid_thw"]}
 
-    def autocast(self):
-        return torch.autocast("cuda", dtype=torch.bfloat16)
+    def autocast(self): # some operations are made in bfloat16 for speed, but the expert is float32; the VLM is float32 except for the attention softmax and matmuls, which are bfloat16
+        return torch.autocast("cuda", dtype=torch.bfloat16) # it activates the mixed precision for the VLM, but the expert is float32 anyway
 
-    def _layer(self, l: int, h: torch.Tensor, enc: Encoded) -> torch.Tensor:
+    def _layer(self, l: int, h: torch.Tensor, enc: Encoded) -> torch.Tensor: # it runs only the VLM layer l, with the residual stream h and the kwargs of enc
         return self.lm.layers[l](h, **enc.kwargs)
 
     @torch.inference_mode()
@@ -164,7 +164,7 @@ class Psi0Bench:
             for l in range(N_LAYERS):
                 new = h if l in skip else self._layer(l, h, enc)
                 if updates is not None:
-                    updates.append(((new.float() - h.float()).norm(dim=-1) / h.float().norm(dim=-1))[0])
+                    updates.append(((new.float() - h.float()).norm(dim=-1) / h.float().norm(dim=-1))[0]) # it shows the contribution of the layer to the residual stream, without deepstack
                 h = new
                 if l < len(enc.deepstack):
                     h = h.clone()
@@ -202,7 +202,7 @@ class Psi0Bench:
     # ---- expert -----------------------------------------------------------------------------------------------------------
 
     @torch.inference_mode()
-    def act(self, features: torch.Tensor, state: torch.Tensor, noise: torch.Tensor, batch: int = 64) -> np.ndarray:
+    def act(self, features: torch.Tensor, state: torch.Tensor, noise: torch.Tensor, batch: int = 64) -> np.ndarray: # FLOW-MATCHING
         """Normalized action chunks (N, Tp, Da) of the current expert, from site 27 of N runs (N, S, D), one state and one noise (or one per run).
 
         Same loop as Psi0Model.predict_action, with the noise given instead of drawn.
@@ -226,7 +226,7 @@ class Psi0Bench:
 
 
 def graft(target: torch.Tensor, source: torch.Tensor, positions: torch.Tensor, source_positions: torch.Tensor | None = None,
-          match_norm: torch.Tensor | None = None) -> torch.Tensor:
+          match_norm: torch.Tensor | None = None) -> torch.Tensor: # injection of a residual stream at some positions, optionally rescaled to the norms of match_norm
     """Copy of target (S, D) with the tokens at positions taken from source, optionally rescaled token by token to the norms of match_norm."""
     values = source[positions if source_positions is None else source_positions]
     if match_norm is not None:

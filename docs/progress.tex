@@ -1,0 +1,90 @@
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[italian]{babel}
+\usepackage{lmodern}
+\usepackage{amsfonts,amsmath,amssymb}
+\usepackage{geometry}
+\usepackage{float}
+\usepackage{pgfplots}
+\usepgfplotslibrary{groupplots}
+\pgfplotsset{compat=1.18}
+\geometry{a4paper, margin=1in, top=2.5cm, bottom=2.5cm, left=2cm, right=2cm}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{tikz}
+\hypersetup{colorlinks=true, linkcolor=black, citecolor=blue, urlcolor=blue}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, shapes.symbols, fit, backgrounds, calc, matrix}
+\graphicspath{{results/step1/}{../results/step1/}}
+
+\definecolor{primary}{RGB}{31, 78, 121}
+\definecolor{secondary}{RGB}{90, 120, 140}
+
+\title{\textbf{Vision-Language-Action (VLA) Models}}
+\author{NECKER}
+\date{25 dicembre 2026}
+
+\begin{document}
+	\maketitle
+	\tableofcontents
+	
+	\section{Risultati fase 1}
+	Come si nota dal grafico di \textit{recovery}:
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.96\textwidth]{e2_groups.png}
+		\caption{Recovery per gruppo token e layer, separato fra coppie \textit{same-task}
+			e \textit{cross-task}. La fascia mostra l'incertezza \textit{bootstrap}.}
+	\end{figure}
+	
+	$R$ (che indica quanto ci si sposta verso l'ep iniettato) è \textbf{in discesa}: questo significa che, nonostante sia sempre maggiore di $0{,}3$, \textbf{non vale la regola classica} secondo cui la maggior parte della decisione avviene nei layer finali. Da qui si deduce che, pur non essendo inutili all'elaborazione, i layer finali non concentrano il grosso del lavoro, che resta invece nei \textbf{layer iniziali}. Per rafforzare questa tesi, osservando i grafici della \textit{norma relativa degli aggiornamenti} tra layer e della \textbf{CKA} (angolazione):
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.96\textwidth]{e4_updates_cka.png}
+		\caption{Norma relativa degli aggiornamenti e CKA fra layer consecutivi.
+			La CKA tratteggiata rimuove la media associata al task.}
+	\end{figure}
+	
+	Notiamo soprattutto uno \textbf{spostamento sulla norma rispetto all'angolazione} (anche se nei layer 18--19 compare un picco simile a quello su 1--2, seppur più leggero). Questo suggerisce che in quei layer la geometria cambia leggermente, ma \textit{non è sintomo di ragionamento vero e proprio}; il dato resta comunque allineato con l'idea che gli ultimi layer non siano un puro strascico informativo (l'ultimo layer ha sia \textbf{CKA bassissima} sia \textbf{norma alta}, cosa che ci aspettiamo se guardiamo a un allineamento verso il \textit{flow matching}, come sembra confermato dai \textit{probe}):
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.96\textwidth]{e4_present_vs_used.png}
+		\caption{Probe task, probe d'azione e recovery \textit{same-task} del patch E2.
+			\textit{Accuracy}, $R^2$ e \textit{recovery} hanno definizioni diverse: la scala comune
+			serve a seguire le curve layer per layer, non a equiparare le metriche.}
+	\end{figure}
+	
+	La \textbf{decodifica dell'informazione resta alta}, quindi ipotizziamo che non si tratti di un'allucinazione del modello. Guardando lo \textit{skip} dei layer:
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.82\textwidth]{e3_skip.png}
+		\caption{Distanza dell'azione dopo lo \textit{skip}. Le linee orizzontali
+			indicano il rumore dei semi e la distanza fra immagini \textit{same-task} di
+			E1; non sono condizioni aggiuntive di \textit{skip}.}
+	\end{figure}
+	
+	Notiamo ancora una volta che i \textbf{primissimi layer sono i più importanti}, mentre gli ultimi contano molto meno, pur non essendo trascurabili: c'è quindi una \textit{capacità di elaborazione residua}, ma non è il centro del ragionamento del modello. Ciò che colpisce di più è che il token \texttt{last}, pur dovendo essere il più informativo, \textbf{non mostra alcun recupero}; resta però \textbf{sempre decodificabile} come si vede dai grafici, ma \textit{non viene usato per l'azione} (potrebbe fare un riassunto globale non impiegato per calcolare l'azione, quanto piuttosto per capire \textit{quale} azione si sta eseguendo). Infine, guardando i token di testo:
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.96\textwidth]{e2_groups.png}
+		\caption{Recovery per gruppo token e layer, separato fra coppie \textit{same-task}
+			e \textit{cross-task}. La fascia mostra l'incertezza \textit{bootstrap}.}
+	\end{figure}
+	
+	Qui il modello mostra un \textbf{recovery più alto nei layer finali}. Possiamo quindi concludere che, poiché i VLA si basano sull'adattamento dell'informazione elaborata da un VLM verso l'azione, la \textbf{fusione completa tra testo e informazione visiva non è avvenuta}; lo conferma anche il confronto su quanto conti l'informazione patchata rispetto a quella originale:
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.96\textwidth]{e2_img_routes.png}
+		\caption{Scomposizione dell'effetto del \textit{patch} immagine: \textit{patch} complessivo,
+			percorso letto dai token di testo e percorso letto direttamente dai
+			token immagine.}
+	\end{figure}
+	
+	Si nota che, se dopo il \textit{patch} si sostituiscono i token immagine con quelli originali (curva arancione), il \textit{recovery} è \textbf{sempre in discesa e sempre minore} rispetto a quando, dopo il \textit{patch}, si sostituiscono con gli originali solo i token di testo patchati.
+	
+\end{document}

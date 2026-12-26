@@ -92,3 +92,25 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
+
+# A: frame di partenza (task, episodio).
+# B: in 'same' è dello stesso task (altro episodio); in 'cross' è di un altro task.
+# C: sempre dello stesso task di B, scelto a caso tra i candidati con d_c >= d_b.
+
+# Task pair/triple quality summary (K=8, ratio=3.0):
+#
+#   Task         | d_seed (med/mean) | same valid | same C | cross C | Note
+#   -------------+-----------------+------------+--------+---------+-----------------------------------------------
+#   OpenTrashCan | 0.020 / 0.043   | 96.7%      | 40/40  | 12/19   | Very clean; low noise, full same-task C pool
+#   BendPick     | 0.017 / 0.096   | 65.0%      | 33/36  | 7/14    | Skewed noise (outlier episodes), ok same C
+#   BendHandover | 0.034 / 0.085   | 66.3%      | 31/35  | 10/16   | Similar to BendPick; cross C starts getting thin
+#   Locomotion   | 0.062 / 0.073   | 61.9%      | 34/38  | 4/16    | Compact space, scarce cross C (small N risk)
+#   HugContainer | 0.120 / 0.128   | 76.0%      | 34/38  | 6/16    | Highest noise, high d_b, tight cross C pool
+#   XMovePick    | 0.046 / 0.073   | 72.9%      | 39/40  | 12/20   | Low d_state (0.181) vs d_b (0.462), good C coverage
+#
+# Field notes:
+#   d_seed (med/mean) : action jitter from flow noise alone; big gap = outlier episodes
+#   same valid        : share of same-task pairs passing d_b >= 3 * d_seed
+#   same C            : pairs_with_C / pairs in same-task pool (no cross-task fallback)
+#   cross C           : pairs_with_C / pairs in cross-task pool (harder to beat d_b)

@@ -126,6 +126,7 @@ def main() -> None:
                 print(f"{task} {n + 1}/{len(todo)}, {(time.time() - start) / (n + 1):.1f} s per pair", flush=True)
         np.savez(out / f"{task}.npz", metrics=["/".join(m) for m in METRICS], **{k: np.array(v) for k, v in rows.items()})
 
-
+# transplant: trapianta un gruppo di token a un layer intermedio e fa proseguire il VLM (causale).
+# graft: taglia-e-cuci post-hoc sull'ultimo layer (senza ripassare il VLM) per separare via img/testo verso l'expert.
 if __name__ == "__main__":
     main()

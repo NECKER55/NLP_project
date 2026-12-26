@@ -19,7 +19,7 @@ def seed_distance(chunks: np.ndarray, dims: np.ndarray, kind: str = "l2") -> flo
 
 
 def recovery(d_patch: np.ndarray, d_corrupt: np.ndarray) -> np.ndarray:
-    """R = (D(a_B) - D(a_patch)) / D(a_B): 1 the action is back to the one of A, 0 no effect, < 0 further away."""
+    """R = (D(a_B) - D(a_patch)) / D(a_B): D(a_B) is the distance between the two single actions, D(a_patch)) is the distance between the single original action and the action after patching the residual stream."""
     return (d_corrupt - d_patch) / d_corrupt
 
 
@@ -46,3 +46,5 @@ def bootstrap(values: np.ndarray, clusters: np.ndarray, strata: np.ndarray | Non
     draws = np.mean([b[rng.integers(0, len(b), (n, len(b)))].mean(axis=1) for b in blocks], axis=0)
     draws = np.stack([stat(d) for d in draws])
     return estimate, np.percentile(draws, 2.5, axis=0), np.percentile(draws, 97.5, axis=0)
+# facendo la distribuzione normale riesco a capire se la variabilità tra le task è significativa o meno, inftti due task possono avere stessa media 
+# ma varianza diversa ([0.49, 0.50, 0.51] e [0.05, 0.95, 0.50]), col campionamento vedo se la curva è stretta o larga.
