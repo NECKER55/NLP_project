@@ -16,7 +16,7 @@ import os
 import subprocess
 from pathlib import Path
 
-from track6.data import TASKS, demo_instruction, run_dir
+from track6.data import ALL_TASKS, demo_instruction, run_dir
 from track6.episodes import ROLLOUTS
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -31,7 +31,7 @@ def git(*args: str) -> str:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--tasks", nargs="+", choices=list(TASKS), required=True)
+    parser.add_argument("--tasks", nargs="+", choices=list(ALL_TASKS), required=True)
     parser.add_argument("--episodes", default="0-9", help="Evaluation initial conditions of SIMPLE (0-9).")
     parser.add_argument("--levels", default="0", help="Domain randomization levels (0-2).")
     parser.add_argument("--attempts", type=int, default=1, help="Attempts per condition, attempt i uses noise seed i.")
@@ -49,10 +49,10 @@ def main() -> None:
     for task in args.tasks:
         common = [*SETTINGS, "--run-dir", str(run_dir(task).resolve()), "--out", str(out / task)]
         if args.isaac:
-            command = ["python", "scripts/psi0/replay_demonstrations.py", "--dataset", str((Path(os.environ["PSI_HOME"]) / "data/simple" / TASKS[task][0]).resolve()),
+            command = ["python", "scripts/psi0/replay_demonstrations.py", "--dataset", str((Path(os.environ["PSI_HOME"]) / "data/simple" / ALL_TASKS[task][0]).resolve()),
                        "--episodes", args.isaac, *common]
         else:
-            command = ["python", "scripts/psi0/run_rollouts.py", "--tasks", TASKS[task][0], "--sim-mode", "mujoco",
+            command = ["python", "scripts/psi0/run_rollouts.py", "--tasks", ALL_TASKS[task][0], "--sim-mode", "mujoco",
                        "--levels", args.levels, "--episodes", args.episodes, "--n-attempts", str(args.attempts), *common]
         if args.training_instruction:
             command += ["--instruction", demo_instruction(task)]

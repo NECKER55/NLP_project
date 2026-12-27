@@ -91,14 +91,20 @@ def load_episodes(domain: str = "mujoco", tasks: list[str] | None = None, root: 
     return episodes
 
 
-def make_splits(annotations: pd.DataFrame, seed: int = 0) -> pd.DataFrame:
-    """Per task: successes shuffled with `seed`, half to Cal_OK and the rest to Holdout_OK; every failure to Test_Fail.
+def make_splits(annotations: pd.DataFrame, seed: int = 0, clean: bool = True) -> pd.DataFrame:
+    """Per task and level: successes shuffled with `seed`, half to Cal_OK and the rest to Holdout_OK, so that both sets
+    hold every level in the same proportion; every failure to Test_Fail.
+    With clean, successes that needed a retry (category ok_recovered) go to Test_Recovered and are not used to calibrate;
+    clean=False is the division fixed before the annotations, reported as a secondary result.
     Rows annotated exclude=1 (simulator glitch, ambiguous outcome) are unused. A task enters H4/H5 only with eligible()."""
     out = annotations[KEY + ["success"]].copy()
     out["split"] = "test_fail"
+    out["success"] = out.success.astype(bool)  # 0/1 in the CSV: as integers they would be read as row labels
     out.loc[out.success, "split"] = "holdout_ok"
+    if clean:
+        out.loc[out.success & (annotations.category == "ok_recovered"), "split"] = "test_recovered"
     out.loc[annotations.exclude == 1, "split"] = "unused"
-    for task, group in out[out.split == "holdout_ok"].groupby("task"):
+    for _, group in out[out.split == "holdout_ok"].groupby(["task", "level"]):
         order = np.random.default_rng(seed).permutation(group.sort_values(KEY).index.to_numpy())
         out.loc[order[:len(order) // 2], "split"] = "cal_ok"
     return out

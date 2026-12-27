@@ -96,3 +96,29 @@ Fatta **prima** di annotare e di calcolare accel su qualsiasi rollout.
 - **XMovePick:** SIMPLE manda "bend to pick up the cracker box", il checkpoint è addestrato su "move forward to pick up the cracker box". Si usa il testo di addestramento; i 5 rollout fatti con quello di SIMPLE sono scartati. Se la prova (condizioni 0-4, seme 0) dà almeno 2 successi, stessa griglia degli altri.
 - **BendHandover, HugContainer, Locomotion:** 0 successi su 5 nella pilota, fuori da H4/H5. La scelta dei task dipende dall'esito: va dichiarato.
 - Se a griglia finita mancano successi o fallimenti, si aggiungono semi (10 in su) a tutte le condizioni del task, e si dichiara.
+
+## Terza modifica del 26/12/2026 — solo OpenTrashCan, errori recuperati a parte
+Fatta **dopo** aver visto esiti e annotazioni, **prima** di calcolare accel su qualsiasi rollout.
+
+- **Un solo task, OpenTrashCan.** BendPick è tolto da H4/H5: 92 successi su 100 e tutti gli 8 fallimenti nella stessa condizione iniziale (la 1), quindi accel potrebbe riconoscere la scena invece del fallimento. La griglia con i semi 10-24 è stata interrotta e i suoi 46 rollout scartati. Il criterio "almeno 2 task su 3" diventa "OpenTrashCan supera le soglie": il risultato non dice nulla sugli altri task.
+- **Annotazione:** 64 fallimenti, 28 successi al primo tentativo, 8 successi dopo un tentativo a vuoto (`data/step2/events.csv`).
+- **Divisione:** solo i 28 successi puliti vanno in `Cal_OK` (14) e `Holdout_OK` (14), seme 0; gli 8 con errore recuperato in `Test_Recovered`; i 64 fallimenti in `Test_Fail`. Sono 28 successi puliti, meno dei 30 previsti. D è calcolato sui successi puliti.
+- **Secondario:** la divisione precedente (36 successi mescolati), `make_splits(clean=False)`.
+- **Errori recuperati** (descrittivo, 8 episodi, episodi interi): quota con allarme; ritardo `allarme − inizio dell'errore` in chiamate; "sull'errore" se è fra 0 e 4; confronto con la quota di `Holdout_OK` che ha un allarme.
+- **Limite:** calibrare solo sui successi puliti richiede che qualcuno li abbia guardati; in uso reale non è gratis.
+
+## Quarta modifica del 27/12/2026 — due task, due livelli, divisione a metà per livello
+Fatta **dopo** aver visto esiti e annotazioni, **prima** di calcolare accel su qualsiasi rollout.
+
+- **Task:** OpenTrashCan e PushOfficeChair (aggiunta), livelli 0 e 2, 100 rollout per livello con le stesse condizioni e gli stessi semi. Il livello 1 è saltato: in MuJoCo cambia solo gli oggetti di contorno sul tavolo.
+- **Ogni task per conto suo:** soglia, D e verdetto. Nessun risultato unisce i due task.
+- **Divisione:** per ogni task **e livello**, successi puliti mescolati (seme 0), metà in `Cal_OK` e metà in `Holdout_OK` (se dispari, quello in più va in `Holdout_OK`). Così calibrazione e test hanno la stessa miscela di livelli, condizione richiesta dalla soglia conformal. Errori recuperati e fallimenti come nella terza modifica.
+- **Secondario:** soglia calibrata sui soli successi di `Cal_OK` del livello 0, provata sul livello 2.
+- **PushOfficeChair:** verdetto riportato anche senza i fallimenti `stuck_after_grasp`, il cui istante è stimato con confidenza bassa.
+
+## Quinta modifica del 27/12/2026 — finestra D + 4 e controllo a pari durata
+Fatta **prima** di calcolare accel su qualsiasi rollout. D resta il quantile conforme delle durate dei successi di `Cal_OK`.
+
+- **Finestra del verdetto principale di H4:** calibrazione e test sulle prime **D + 4** chiamate (4 è il ritardo massimo di un allarme `timely`). Vale anche per E6 ed E8-C. Con D chiamate, 16 fallimenti su 136 di OpenTrashCan avevano l'onset fuori dalla finestra; con D + 4 sono 3.
+- **Controllo a pari durata:** i fallimenti hanno più chiamate dei successi, quindi più occasioni di superare la soglia. Ogni coppia (fallimento di `Test_Fail`, successo di `Holdout_OK`) si confronta sul picco del CUSUM nelle sole chiamate che **entrambi** hanno, dentro la finestra. Se l'IC al 95% di questa AUROC non sta sopra 0,5, la separazione si attribuisce alla durata e H4 non è supportata.
+- **Si riporta anche** la quota di fallimenti con allarme prima di D, cioè quando contare le chiamate non dice ancora nulla.

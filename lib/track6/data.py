@@ -16,16 +16,20 @@ TASKS = {  # short name -> (dataset folder, prefix of the checkpoint folder)
     "HugContainer": ("G1WholebodyPickAndPlaceAndHugContainerTeleop-v0", "g1wholebodypickandplaceandhugcontainerteleop-v0"),
     "XMovePick": ("G1WholebodyXMovePickTeleop-v0", "g1wholebodyxmovepick-v0"),
 }
+# Added in Step 2 to look for more tasks to monitor; Step 1 stays on the six above
+EXTRA_TASKS = {name: (f"G1Wholebody{name}Teleop-v0", f"g1wholebody{name.lower()}teleop-v0")
+               for name in ("OpenFaucet", "CloseDoor", "OpenOven", "PushOfficeChair")}
+ALL_TASKS = {**TASKS, **EXTRA_TASKS}
 PSI_HOME = Path(os.environ.get("PSI_HOME", ".cache/psi0"))
 IMAGE_SIZE = (180, 320)  # resize of the model transform, the same in the six checkpoints (Psi0Bench checks it)
 
 
 def dataset_dir(task: str) -> Path:
-    return PSI_HOME / "data/simple" / TASKS[task][0]
+    return PSI_HOME / "data/simple" / ALL_TASKS[task][0]
 
 
 def run_dir(task: str) -> Path:
-    found = sorted((PSI_HOME / "cache/checkpoints/psi0/simple-checkpoints").glob(TASKS[task][1] + ".*"))
+    found = sorted((PSI_HOME / "cache/checkpoints/psi0/simple-checkpoints").glob(ALL_TASKS[task][1] + ".*"))
     if len(found) != 1:
         raise FileNotFoundError(f"{task}: expected one checkpoint folder, found {found}")
     return found[0]

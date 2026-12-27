@@ -238,6 +238,7 @@ Per ogni frame: azione con layer saltati (4 layer per volta), per le 7 finestre.
 | **Inconclusa se** | Ritardo molto disperso (IQR > 8 chiamate) senza causa identificata. |
 
 > **Modifica del 26/12/2026** (dettagli in `docs/hypotheses.md`): H4 si valuta su successi e fallimenti tagliati alla stessa lunghezza D (quantile conforme delle durate dei successi di `Cal_OK`). Un task entra in H4/H5 solo con almeno 9 successi in `Cal_OK` e 9 in `Holdout_OK`.
+> **Modifica del 27/12/2026:** due task (OpenTrashCan, PushOfficeChair), livelli 0 e 2; la finestra di H4 è D + 4, con un controllo a pari durata.
 
 ## 14. Cosa riusare e cosa scrivere
 
