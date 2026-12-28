@@ -1,0 +1,6 @@
+# Dependencies that CuRobo's install would otherwise take at their latest version: the ones the results were obtained with.
+embreex==4.4.0
+manifold3d==3.5.4
+numpy-quaternion==2024.0.13
+packaging==26.3
+vhacdx==0.1.0
