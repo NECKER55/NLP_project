@@ -1,1 +1,6 @@
 /README.it.md
+
+# Standalone environment (scripts/setup/)
+.venv-psi0/
+.cache/
+materials/
