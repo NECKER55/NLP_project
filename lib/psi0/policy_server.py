@@ -153,12 +153,13 @@ class HarnessServer(Server):
 
         Postconditions:
             - With a recorder and a path, the activations of the episode are in activations_path (see Psi0ActivationRecorder.save),
-              with the metadata plus the checkpoint, the executed horizon and the RTC mode.
+              with the metadata plus the checkpoint, the executed horizon, the RTC mode and its frozen rows.
             - Returns the number of inferences of the episode.
         """
         if self.recorder is not None and activations_path is not None:
             self.recorder.save(activations_path, **metadata, checkpoint=Path(self.run_dir).name, ckpt_step=str(self.ckpt_step),
-                               action_exec_horizon=self.Ta, rtc_mode=self.rtc_mode)
+                               action_exec_horizon=self.Ta, rtc_mode=self.rtc_mode,
+                               rtc_inference_delay=getattr(self, "rtc_inference_delay", 0))
         return self.calls
 
     def predict_action(self, payload: dict = Body(...), http_request: Request = None) -> JSONResponse:  # type: ignore[assignment]

@@ -122,3 +122,10 @@ Fatta **prima** di calcolare accel su qualsiasi rollout. D resta il quantile con
 - **Finestra del verdetto principale di H4:** calibrazione e test sulle prime **D + 4** chiamate (4 è il ritardo massimo di un allarme `timely`). Vale anche per E6 ed E8-C. Con D chiamate, 16 fallimenti su 136 di OpenTrashCan avevano l'onset fuori dalla finestra; con D + 4 sono 3.
 - **Controllo a pari durata:** i fallimenti hanno più chiamate dei successi, quindi più occasioni di superare la soglia. Ogni coppia (fallimento di `Test_Fail`, successo di `Holdout_OK`) si confronta sul picco del CUSUM nelle sole chiamate che **entrambi** hanno, dentro la finestra. Se l'IC al 95% di questa AUROC non sta sopra 0,5, la separazione si attribuisce alla durata e H4 non è supportata.
 - **Si riporta anche** la quota di fallimenti con allarme prima di D, cioè quando contare le chiamate non dice ancora nulla.
+
+## Sesta modifica del 28/12/2026 — le righe congelate sono 7, non 10
+Trovata da E5, che non confronta successi e fallimenti. **Corregge un errore di fatto** nella scelta 2: l'RTC di training congela `d = min(Ta//2, Tp − Ta, max_delay − 1) = 7` righe, non `Tp − Ta = 10` (sui rollout registrati le righe 0-6 ripetono il chunk precedente, la 7 no).
+
+- Il criterio resta quello fissato, "righe eseguite e generate": sono le **righe 7-19** (0-19 alla prima chiamata).
+- Soglie, p, c, α, divisioni e finestre invariati.
+- Qualsiasi numero calcolato con le righe 10-19 va ricalcolato.

@@ -19,6 +19,7 @@ KEY = ["task", "level", "episode", "attempt"]
 FPS = 50
 MIN_CALIBRATION = 9  # with alpha = 0.1 fewer episodes give an infinite threshold
 MIN_HOLDOUT = 9
+RTC_DELAY = 7  # rows frozen by the RTC of training, min(Ta // 2, Tp - Ta, max_delay - 1); for recordings that do not store it
 
 
 @dataclass
@@ -73,7 +74,7 @@ def read_recording(path: Path) -> dict:
 
         meta = json.loads(str(data["metadata"]))
         velocities = data["denoise_velocities"]
-        frozen = velocities.shape[2] - meta["action_exec_horizon"] if meta["rtc_mode"] == "train" else 0
+        frozen = meta.get("rtc_inference_delay", RTC_DELAY) if meta["rtc_mode"] == "train" else 0
         return {"steps": data["step"], "velocities": velocities, "chunks": data["action_chunk"], "dispersion": data["action_dispersion"],
                 "horizon": int(meta["action_exec_horizon"]), "frozen": int(frozen)}
 
