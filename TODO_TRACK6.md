@@ -215,7 +215,7 @@ Per ogni frame: azione con layer saltati (4 layer per volta), per le 7 finestre.
 |---|---|---|
 | **accel** (`accel_signal`) | Per ogni chiamata: `p · Σ‖v_i − v_{i−1}‖ / Σ‖v_i‖` sulle velocità dei primi p passi di denoising, solo sulle righe del chunk che vengono davvero eseguite. Non dipende dalla scala delle azioni. | p = 9 (l'ultimo passo è rumoroso), righe = `action_exec_horizon` |
 | **CUSUM** (`cusum`) | Contatore `S_t = max(0, S_{t−1} + accel_t − μ₀ − 0,25σ)`: somma solo l'**eccesso persistente** sopra il livello normale; un picco isolato viene riassorbito. Allarme se `S_t > η`. | c = 0,25 |
-| **Soglia conformal** (`conformal_peak_threshold`) | Da M episodi **normali** MuJoCo (`Cal_OK`): μ₀ e σ = media e deviazione di accel; ogni episodio ridotto al picco del suo CUSUM; η = r-esimo picco più piccolo, `r = ⌈(M+1)(1−α)⌉`. Se un nuovo episodio normale è "scambiabile" con quelli di calibrazione, la probabilità di falso allarme è ≤ α. | α = 0,1 → **M ≥ 9** (con meno, la soglia è infinita) |
+| **Soglia conformal** (`conformal_peak_threshold`) | Da M episodi **normali** MuJoCo (`Cal_OK` **di tutti i task insieme**, ogni task con lo stesso peso): μ₀ e σ = media e deviazione di accel; ogni episodio ridotto al picco del suo CUSUM; η = r-esimo picco più piccolo, `r = ⌈(M+1)(1−α)⌉`. Se un nuovo episodio normale è "scambiabile" con quelli di calibrazione, la probabilità di falso allarme è ≤ α. | α = 0,1 → **M ≥ 9** (con meno, la soglia è infinita) |
 
 **Parole nuove:** *campo di velocità* (cosa l'expert predice a ogni passo di denoising), *onset* (la chiamata in cui il fallimento comincia, se identificabile), *falso allarme* (allarme su un episodio normale), *ritardo* (chiamate/secondi tra onset e allarme), *scambiabile* (episodi normali "tutti dello stesso tipo": è l'ipotesi dietro la garanzia).
 
@@ -226,9 +226,9 @@ Per ogni frame: azione con layer saltati (4 layer per volta), per le 7 finestre.
 ### H4 — Se: l'accel distingue gli episodi `fail` di MuJoCo da `Holdout_OK`
 | | |
 |---|---|
-| **Supportata se** | Su `Test_Fail` vs `Holdout_OK` (stesso simulatore e rendering), AUROC per episodio (picco CUSUM) **≥ 0,85**, con **detection ≥ 80%** e **falsi allarmi ≤ 10%** in **≥ 2 task su 3**, battendo le baseline banali. |
+| **Supportata se** | Su `Test_Fail` vs `Holdout_OK` (stesso simulatore e rendering), AUROC per episodio (picco CUSUM) **≥ 0,85**, con **detection ≥ 80%** e **falsi allarmi ≤ 10%** sull'**insieme di tutti i task** (un solo monitor, una sola soglia), battendo le baseline banali. |
 | **Smentita se** | AUROC **< 0,75** su `Test_Fail` vs `Holdout_OK`, oppure non batte le baseline di durata/fase (`call_idx`). |
-| **Inconclusa se** | Variabilità elevata tra task o campione troppo ridotto per IC informativi. |
+| **Inconclusa se** | Campione troppo ridotto per IC informativi. |
 
 ### H5 — Quando: l'allarme scatta poco dopo l'inizio del fallimento (non solo "a fine episodio")
 | | |
@@ -239,6 +239,7 @@ Per ogni frame: azione con layer saltati (4 layer per volta), per le 7 finestre.
 
 > **Modifica del 26/12/2026** (dettagli in `docs/hypotheses.md`): H4 si valuta su successi e fallimenti tagliati alla stessa lunghezza D (quantile conforme delle durate dei successi di `Cal_OK`). Un task entra in H4/H5 solo con almeno 9 successi in `Cal_OK` e 9 in `Holdout_OK`.
 > **Modifica del 27/12/2026:** due task (OpenTrashCan, PushOfficeChair), livelli 0 e 2; la finestra di H4 è D + 4, con un controllo a pari durata.
+> **Modifica del 29/12/2026:** monitor **generalista**: OpenTrashCan e PushOfficeChair come un task solo (un μ₀, σ, η, D e un verdetto). I numeri per task sono solo descrittivi.
 
 ## 14. Cosa riusare e cosa scrivere
 
@@ -277,13 +278,13 @@ Per ogni frame: azione con layer saltati (4 layer per volta), per le 7 finestre.
 
 ## 16. Rischi e limiti da dichiarare (Passo 2)
 
-- **Pochi episodi di calibrazione.** Per α = 0,1 servono M ≥ 9 per task (il paper originale usa 50). Con M piccolo la soglia è instabile: E7 lo quantifica.
+- **Pochi episodi di calibrazione.** Per α = 0,1 servono M ≥ 9 episodi in tutto (il paper originale usa 50). Con M piccolo la soglia è instabile: E7 lo quantifica.
 - **Durata e fase come confondente.** Se gli episodi `fail` sono più lunghi o bloccati, il CUSUM può accumulare per durata: E9.B lo verifica.
 - **"Confident wrong".** L'accel misura l'incertezza dell'expert: un errore del VLM che l'expert esegue con sicurezza (es. istruzione sbagliata) può finire tra i *non becca*.
 - **Reset del CUSUM.** Un guasto breve o spezzato da reset a `0` può risultare un *non becca* o un *ritardo*.
 - **Nessuna spiegazione del perché.** Il Passo 2 non collega l'accel ai layer del VLM del Passo 1.
 - **Il rumore dell'expert.** L'accel dipende dal seme iniziale: E7 lo misura.
-- **Task diversi, soglie diverse.** Una calibrazione per task (e di nuovo se cambiano horizon, passi di denoising o rendering).
+- **Una soglia per task diversi.** La calibrazione è unica (di nuovo solo se cambiano horizon, passi di denoising o rendering), ma accel ha livelli diversi tra i task: la garanzia α vale sulla miscela, non sul singolo task (può avere più o meno falsi allarmi). La miscela di `Cal_OK` pesa sulla soglia, e un task mai visto in calibrazione non è coperto. Ogni task ha comunque il suo expert: generalista è il monitor, non la policy.
 - **Dominio esterno (Isaac).** Il controllo finale E10-Isaac è separato dalla calibrazione MuJoCo e non sostituisce la prova in ciclo chiuso.
 - **Fonte di accel.** Rao et al. 2026 non è il reference paper principale (sede non verificata): si cita come "altra fonte". Grant et al. non trattano il rilevamento.
 

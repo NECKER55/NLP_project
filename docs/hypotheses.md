@@ -129,3 +129,22 @@ Trovata da E5, che non confronta successi e fallimenti. **Corregge un errore di 
 - Il criterio resta quello fissato, "righe eseguite e generate": sono le **righe 7-19** (0-19 alla prima chiamata).
 - Soglie, p, c, α, divisioni e finestre invariati.
 - Qualsiasi numero calcolato con le righe 10-19 va ricalcolato.
+
+## Settima modifica del 29/12/2026 — un solo monitor per tutti i task
+Decisa per lo scopo del lavoro: un allarme **generalista**. Fatta dopo aver visto accel sui soli `Cal_OK`, task per task (E5 ed E6), e **prima** di confrontare successi e fallimenti (E5 aveva contato gli episodi con allarme sull'insieme dei rollout, senza guardare l'esito). Sostituisce "ogni task per conto suo" della quarta modifica.
+
+- **Un task solo:** OpenTrashCan e PushOfficeChair insieme. Un solo μ₀, σ, η (da tutto `Cal_OK`), un solo D (quantile conforme delle durate di tutti i successi di `Cal_OK`), una sola finestra D + 4, un solo verdetto per H4 e H5.
+- **H4 e H5:** soglie invariate, valutate sull'insieme. Cade il criterio "almeno 2 task su 3".
+- **Divisioni invariate** (per task e livello, seme 0): l'insieme ha in calibrazione e test gli stessi task, ma non nelle stesse proporzioni tra successi e fallimenti.
+- **Descrittivo, senza verdetto:** falsi allarmi, detection, ritardo e AUROC per singolo task, sempre con la soglia comune. Serve perché la miscela dei task può da sola spostare l'AUROC dell'insieme.
+- **Ammissione** (9 successi in `Cal_OK` e 9 in `Holdout_OK`): sull'insieme.
+- **Secondari** (soglia dal solo livello 0 provata sul livello 2; PushOfficeChair senza `stuck_after_grasp`): stessa soglia comune.
+
+## Ottava modifica del 29/12/2026 — i task pesano uguale nella calibrazione
+Fatta dopo la settima, visti i soli `Cal_OK` (23 OpenTrashCan, 50 PushOfficeChair) e **prima** di confrontare successi e fallimenti.
+
+- Ogni episodio di `Cal_OK` pesa 1 / (numero di task × episodi del suo task): ciascun task vale metà.
+- **μ₀, σ:** media e deviazione standard della miscela alla pari (media delle varianze più dispersione delle medie).
+- **η e D:** quantile conforme pesato, il più piccolo valore con peso cumulato ≥ (1 − α)(M + 1) / M. Con pesi uguali coincide con la formula di prima.
+- La garanzia α vale (approssimativamente) per un episodio preso da un task scelto a caso, non per ogni task.
+- La versione non pesata si riporta accanto in E6.

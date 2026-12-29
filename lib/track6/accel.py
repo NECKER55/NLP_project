@@ -52,19 +52,41 @@ def first_above(values: np.ndarray, threshold: float) -> int | None:
     return int(above[0]) if len(above) else None
 
 
-def conformal_peak_threshold(peaks: np.ndarray, alpha: float = ALPHA) -> float:
-    """r-th smallest peak of the calibration episodes, r = ceil((M + 1)(1 - alpha)); inf if r > M."""
-    peaks = np.sort(np.asarray(peaks, np.float64))
-    r = int(np.ceil((len(peaks) + 1) * (1 - alpha) - 1e-9))
-    return float(peaks[r - 1]) if r <= len(peaks) else float("inf")
+def balanced_weights(groups: list | None, n: int) -> np.ndarray:
+    """One weight per episode, summing to 1, so that every group counts the same whatever its number of episodes.
+    Without groups (or with one only) every episode weighs 1 / n."""
+    if groups is None:
+        return np.full(n, 1 / n)
+    _, index, counts = np.unique(np.asarray(groups), return_inverse=True, return_counts=True)
+    return 1 / (len(counts) * counts[index])
 
 
-def calibrate(scores: list[np.ndarray], c: float = C_SLACK, alpha: float = ALPHA) -> dict:
-    """mu0, sigma over the calls of the normal episodes and eta on their CUSUM peaks. scores is one array per episode."""
-    pooled = np.concatenate(scores)
-    mu0, sigma = float(pooled.mean()), float(pooled.std(ddof=1))
+def conformal_peak_threshold(peaks: np.ndarray, alpha: float = ALPHA, groups: list | None = None) -> float:
+    """Smallest peak whose weight, summed with that of the peaks below it, reaches (1 - alpha)(M + 1) / M; inf if none does.
+    With equal weights it is the r-th smallest peak, r = ceil((M + 1)(1 - alpha)). groups balances the weights (balanced_weights)."""
+    peaks = np.asarray(peaks, np.float64)
+    M = len(peaks)
+    if M == 0:
+        return float("inf")
+    order = np.argsort(peaks, kind="stable")
+    cumulative = np.cumsum(balanced_weights(groups, M)[order])
+    r = int(np.searchsorted(cumulative, (1 - alpha) * (M + 1) / M - 1e-9))
+    return float(peaks[order][r]) if r < M else float("inf")
+
+
+def calibrate(scores: list[np.ndarray], c: float = C_SLACK, alpha: float = ALPHA, groups: list | None = None) -> dict:
+    """mu0, sigma over the calls of the normal episodes and eta on their CUSUM peaks. scores is one array per episode.
+
+    groups (one label per episode, the task) gives every group the same weight in mu0, sigma and eta: mu0 and sigma are those of
+    the equal mixture of the groups (mean of the variances plus spread of the means).
+    """
+    labels = np.zeros(len(scores)) if groups is None else np.asarray(groups)
+    pooled = [np.concatenate([s for s, g in zip(scores, labels) if g == name]) for name in np.unique(labels)]
+    means = np.array([x.mean() for x in pooled])
+    mu0 = float(means.mean())
+    sigma = float(np.sqrt(np.mean([x.var(ddof=1) for x in pooled]) + np.mean((means - mu0) ** 2)))
     peaks = [cusum(s, mu0, sigma, c).max() for s in scores]
-    return {"mu0": mu0, "sigma": sigma, "eta": conformal_peak_threshold(peaks, alpha), "c": c, "alpha": alpha, "M": len(scores)}
+    return {"mu0": mu0, "sigma": sigma, "eta": conformal_peak_threshold(peaks, alpha, groups), "c": c, "alpha": alpha, "M": len(scores)}
 
 
 class AccelMonitor:

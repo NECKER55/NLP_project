@@ -25,7 +25,8 @@ def interval(stat, *groups, n: int = 2000, seed: int = 0) -> tuple[float, float,
 def deadline(episodes: list, alpha: float = ALPHA) -> int:
     """Calls after which the clock alone raises the alarm: the conformal quantile of the length of the successes in Cal_OK.
     Beyond it a monitor that only counts the calls already knows."""
-    d = conformal_peak_threshold([len(e.steps) for e in episodes if e.split == "cal_ok"], alpha)
+    cal = [e for e in episodes if e.split == "cal_ok"]
+    d = conformal_peak_threshold([len(e.steps) for e in cal], alpha, groups=[e.task for e in cal])
     if not np.isfinite(d):
         raise ValueError("fewer than 9 calibration episodes")
     return int(d)
@@ -57,14 +58,16 @@ def category(alarm: int | None, onset: int | None) -> str:
 
 def evaluate(episodes: list, signal: str = "accel", c: float = C_SLACK, alpha: float = ALPHA, use_cusum: bool = True,
              max_calls: int | None = None, **signal_args) -> dict:
-    """Calibrate on cal_ok, score holdout_ok, test_fail and test_recovered of ONE task. max_calls cuts every episode to the same length."""
+    """Calibrate on cal_ok, score holdout_ok, test_fail and test_recovered of the given episodes, with one threshold
+    for all of them, whatever their task. max_calls cuts every episode to the same length."""
     scores = {id(e): e.signal(signal, **signal_args)[:max_calls] for e in episodes}
     cal = [scores[id(e)] for e in episodes if e.split == "cal_ok"]
     if len(cal) < 2:
         raise ValueError(f"{len(cal)} calibration episodes")
-    k = calibrate(cal, c, alpha)
+    tasks = [e.task for e in episodes if e.split == "cal_ok"]  # every task weighs the same in the calibration
+    k = calibrate(cal, c, alpha, groups=tasks)
     if not use_cusum:  # one call above the conformal quantile of the per-episode maxima
-        k["eta"] = conformal_peak_threshold([s.max() for s in cal], alpha)
+        k["eta"] = conformal_peak_threshold([s.max() for s in cal], alpha, groups=tasks)
     rows, running = [], {"test_fail": [], "holdout_ok": []}
     for e in episodes:
         if e.split == "cal_ok":
@@ -73,7 +76,7 @@ def evaluate(episodes: list, signal: str = "accel", c: float = C_SLACK, alpha: f
         alarm = first_above(statistic, k["eta"])
         if e.split in running:
             running[e.split].append(np.maximum.accumulate(statistic))
-        rows.append({"level": e.level, "episode": e.episode, "attempt": e.attempt, "split": e.split, "calls": len(statistic),
+        rows.append({"task": e.task, "level": e.level, "episode": e.episode, "attempt": e.attempt, "split": e.split, "calls": len(statistic),
                      "peak": float(statistic.max()), "alarm_call": alarm, "onset_call": e.onset_call,
                      "outcome": category(alarm, e.onset_call) if e.split == "test_fail" else "quiet" if alarm is None else "false_alarm" if e.split == "holdout_ok" else "alarm"})
     fail, ok = [r for r in rows if r["split"] == "test_fail"], [r for r in rows if r["split"] == "holdout_ok"]

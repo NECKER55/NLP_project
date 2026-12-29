@@ -41,7 +41,7 @@
    "episodes": 399,
    "calls": 12756,
    "episodes_that_differ": 0,
-   "episodes_with_alarm": 108
+   "episodes_with_alarm": 84
   },
   "recorded_velocities_generate_the_actions_OpenTrashCan": {
    "passed": true,

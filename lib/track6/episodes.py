@@ -17,6 +17,7 @@ ANNOTATIONS = Path("data/step2/annotations.csv")
 SPLITS = Path("data/step2/splits.csv")
 KEY = ["task", "level", "episode", "attempt"]
 FPS = 50
+MONITOR_TASKS = ("OpenTrashCan", "PushOfficeChair")  # one monitor for all of them: pooled calibration, D and verdict
 MIN_CALIBRATION = 9  # with alpha = 0.1 fewer episodes give an infinite threshold
 MIN_HOLDOUT = 9
 RTC_DELAY = 7  # rows frozen by the RTC of training, min(Ta // 2, Tp - Ta, max_delay - 1); for recordings that do not store it
@@ -97,7 +98,7 @@ def make_splits(annotations: pd.DataFrame, seed: int = 0, clean: bool = True) ->
     hold every level in the same proportion; every failure to Test_Fail.
     With clean, successes that needed a retry (category ok_recovered) go to Test_Recovered and are not used to calibrate;
     clean=False is the division fixed before the annotations, reported as a secondary result.
-    Rows annotated exclude=1 (simulator glitch, ambiguous outcome) are unused. A task enters H4/H5 only with eligible()."""
+    Rows annotated exclude=1 (simulator glitch, ambiguous outcome) are unused. H4/H5 need eligible() on the pool of MONITOR_TASKS."""
     out = annotations[KEY + ["success"]].copy()
     out["split"] = "test_fail"
     out["success"] = out.success.astype(bool)  # 0/1 in the CSV: as integers they would be read as row labels
@@ -112,5 +113,5 @@ def make_splits(annotations: pd.DataFrame, seed: int = 0, clean: bool = True) ->
 
 
 def eligible(counts) -> bool:
-    """counts maps a split to its number of episodes, for one task: enough successes to calibrate and to hold out."""
+    """counts maps a split to its number of episodes in the pool: enough successes to calibrate and to hold out."""
     return counts.get("cal_ok", 0) >= MIN_CALIBRATION and counts.get("holdout_ok", 0) >= MIN_HOLDOUT

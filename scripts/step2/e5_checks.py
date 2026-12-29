@@ -23,12 +23,11 @@ import pandas as pd
 
 from track6.accel import (PREFIX, AccelMonitor, accel_signal, calibrate, conformal_peak_threshold, cusum, episode_accel,
                           executed_rows, first_above, resets)
-from track6.episodes import load_episodes
+from track6.episodes import MONITOR_TASKS as TASKS, load_episodes
 from track6.metrics import PARTS
 from track6.plots import AQUA, BLUE, ORANGE, plt, save
 
 RESULTS = Path("results/step2")
-TASKS = ("OpenTrashCan", "PushOfficeChair")
 PREFIXES = (7, 8, 9, 10)  # the range of E6
 SAME_ROW = 0.01  # a frozen row differs from its source by bfloat16 rounding and the last Euler step (0.001 v) only
 LIVE_CALLS = 6
@@ -66,7 +65,7 @@ def synthetic() -> None:
 
 
 def recorded(episodes: list) -> None:
-    """Over every annotated rollout of the two tasks."""
+    """Over every annotated rollout of the monitored tasks."""
     found, worst = {}, 0.0
     for e in episodes:
         tail = e.chunks[:-1, e.horizon:]  # what is left of the chunk before: the sampler freezes its first rows
@@ -80,20 +79,19 @@ def recorded(episodes: list) -> None:
           min_over_episodes_of_the_max_error_on_the_first_free_row=next_row)
 
     different, calls, alarms = 0, 0, 0
-    for task in TASKS:
-        mine = [e for e in episodes if e.task == task]
-        k = calibrate([e.signal("accel") for e in mine if e.split == "cal_ok"])
-        for e in mine:
-            a = episode_accel(e.velocities, e.horizon, e.frozen)
-            s = cusum(a, k["mu0"], k["sigma"], k["c"])
-            monitor = AccelMonitor(k, e.horizon, e.frozen)
-            out = [monitor.update(v) for v in e.velocities]
-            alarm = first_above(s, k["eta"])
-            same = (np.array_equal([o[0] for o in out], a) and np.array_equal([o[1] for o in out], s) and monitor.alarm_call == alarm
-                    and [o[2] for o in out] == [alarm is not None and t >= alarm for t in range(len(a))])
-            different += not same
-            calls += len(a)
-            alarms += alarm is not None
+    cal = [e for e in episodes if e.split == "cal_ok"]
+    k = calibrate([e.signal("accel") for e in cal], groups=[e.task for e in cal])  # one calibration, tasks weighing the same
+    for e in episodes:
+        a = episode_accel(e.velocities, e.horizon, e.frozen)
+        s = cusum(a, k["mu0"], k["sigma"], k["c"])
+        monitor = AccelMonitor(k, e.horizon, e.frozen)
+        out = [monitor.update(v) for v in e.velocities]
+        alarm = first_above(s, k["eta"])
+        same = (np.array_equal([o[0] for o in out], a) and np.array_equal([o[1] for o in out], s) and monitor.alarm_call == alarm
+                and [o[2] for o in out] == [alarm is not None and t >= alarm for t in range(len(a))])
+        different += not same
+        calls += len(a)
+        alarms += alarm is not None
     check("streaming_equals_batch", different == 0, episodes=len(episodes), calls=calls, episodes_that_differ=different,
           episodes_with_alarm=alarms)
 

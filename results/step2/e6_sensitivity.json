@@ -1,0 +1,327 @@
+{
+ "tasks": [
+  "OpenTrashCan",
+  "PushOfficeChair"
+ ],
+ "D": 29,
+ "D_unweighted": 31,
+ "window": 33,
+ "M": 73,
+ "calls": 1376,
+ "reference": {
+  "mu0": 0.2522852558989931,
+  "sigma": 0.1737301320707893,
+  "eta": 1.4250295528795354,
+  "c": 0.25,
+  "alpha": 0.1,
+  "M": 73
+ },
+ "weighting": {
+  "balanced": {
+   "mu0": 0.2522852558989931,
+   "sigma": 0.1737301320707893,
+   "eta": 1.4250295528795354,
+   "c": 0.25,
+   "alpha": 0.1,
+   "M": 73,
+   "false_alarms": 0.1095890410958904,
+   "false_alarms_by_task": {
+    "OpenTrashCan": 0.043478260869565216,
+    "PushOfficeChair": 0.14
+   },
+   "false_alarms_mean_of_tasks": 0.09173913043478261
+  },
+  "unweighted": {
+   "mu0": 0.27552707362328904,
+   "sigma": 0.17721656263438793,
+   "eta": 1.539103436588204,
+   "c": 0.25,
+   "alpha": 0.1,
+   "M": 73,
+   "false_alarms": 0.0958904109589041,
+   "false_alarms_by_task": {
+    "OpenTrashCan": 0.0,
+    "PushOfficeChair": 0.14
+   },
+   "false_alarms_mean_of_tasks": 0.07
+  }
+ },
+ "by_task": {
+  "OpenTrashCan": {
+   "episodes": 23,
+   "mu0": 0.2171415842631345,
+   "sigma": 0.16202176714712288,
+   "leave_one_out_false_alarms": 0.043478260869565216
+  },
+  "PushOfficeChair": {
+   "episodes": 50,
+   "mu0": 0.2874289275348516,
+   "sigma": 0.1778851012229332,
+   "leave_one_out_false_alarms": 0.14
+  }
+ },
+ "by_task_and_level": {
+  "OpenTrashCan/level0": {
+   "episodes": 14,
+   "mu0": 0.22238952125649455,
+   "sigma": 0.17663761078617168,
+   "leave_one_out_false_alarms": 0.07142857142857142
+  },
+  "OpenTrashCan/level2": {
+   "episodes": 9,
+   "mu0": 0.2092414640580765,
+   "sigma": 0.13766952978140584,
+   "leave_one_out_false_alarms": 0.0
+  },
+  "PushOfficeChair/level0": {
+   "episodes": 32,
+   "mu0": 0.2864645133518511,
+   "sigma": 0.17265986457371135,
+   "leave_one_out_false_alarms": 0.125
+  },
+  "PushOfficeChair/level2": {
+   "episodes": 18,
+   "mu0": 0.28887133739370613,
+   "sigma": 0.18560813418782207,
+   "leave_one_out_false_alarms": 0.16666666666666666
+  }
+ },
+ "by_M": {
+  "5": {
+   "M": 5,
+   "mu0": {
+    "median": 0.2447181549192603,
+    "low": 0.22137000061895162,
+    "high": 0.31054925054662136
+   },
+   "sigma": {
+    "median": 0.15832121220250794,
+    "low": 0.104112828089252,
+    "high": 0.2693969563066178
+   },
+   "eta": {
+    "median": Infinity,
+    "low": Infinity,
+    "high": Infinity
+   },
+   "eta_infinite": 1.0,
+   "false_alarms": 0.0,
+   "false_alarms_if_exact": 0.0
+  },
+  "9": {
+   "M": 9,
+   "mu0": {
+    "median": 0.24885175467648513,
+    "low": 0.22765393841472703,
+    "high": 0.28903124613223047
+   },
+   "sigma": {
+    "median": 0.1643567231641423,
+    "low": 0.11590507908684852,
+    "high": 0.2400031141728307
+   },
+   "eta": {
+    "median": 2.284186094794412,
+    "low": 0.9376185956983125,
+    "high": 8.235337391007112
+   },
+   "eta_infinite": 0.0,
+   "false_alarms": 0.096234375,
+   "false_alarms_if_exact": 0.1
+  },
+  "20": {
+   "M": 20,
+   "mu0": {
+    "median": 0.2518623426408815,
+    "low": 0.23487467159542352,
+    "high": 0.273137845336415
+   },
+   "sigma": {
+    "median": 0.17345175336460594,
+    "low": 0.13391414549715597,
+    "high": 0.21165341652633834
+   },
+   "eta": {
+    "median": 1.8057874159615672,
+    "low": 1.1356636908405302,
+    "high": 7.882888755176872
+   },
+   "eta_infinite": 0.0,
+   "false_alarms": 0.09015094339622641,
+   "false_alarms_if_exact": 0.09523809523809523
+  },
+  "all": {
+   "M": 73,
+   "mu0": {
+    "median": 0.25189108381654424,
+    "low": 0.24171283004454347,
+    "high": 0.2644975895760633
+   },
+   "sigma": {
+    "median": 0.17265305597444983,
+    "low": 0.14970327478924073,
+    "high": 0.1972749614330589
+   },
+   "eta": {
+    "median": 1.4017109829238685,
+    "low": 1.0784352550150147,
+    "high": 1.8720121841480186
+   },
+   "eta_infinite": 0.0,
+   "false_alarms": 0.1095890410958904,
+   "false_alarms_if_exact": 0.0945945945945946
+  }
+ },
+ "parameters": {
+  "prefix": {
+   "7": {
+    "mu0": 0.17012902884395842,
+    "sigma": 0.1406628159469116,
+    "eta": 1.2874469243125704,
+    "eta_over_sigma": 9.152716840237817,
+    "leave_one_out_false_alarms": 0.1095890410958904,
+    "leave_one_out_by_task": {
+     "OpenTrashCan": 0.043478260869565216,
+     "PushOfficeChair": 0.14
+    },
+    "resets_per_episode": 1.4657534246575343
+   },
+   "8": {
+    "mu0": 0.1981983016945693,
+    "sigma": 0.15420838691484517,
+    "eta": 1.378365824295693,
+    "eta_over_sigma": 8.938332420640878,
+    "leave_one_out_false_alarms": 0.1095890410958904,
+    "leave_one_out_by_task": {
+     "OpenTrashCan": 0.043478260869565216,
+     "PushOfficeChair": 0.14
+    },
+    "resets_per_episode": 1.5890410958904109
+   },
+   "9": {
+    "mu0": 0.2522852558989931,
+    "sigma": 0.1737301320707893,
+    "eta": 1.4250295528795354,
+    "eta_over_sigma": 8.202546880577302,
+    "leave_one_out_false_alarms": 0.1095890410958904,
+    "leave_one_out_by_task": {
+     "OpenTrashCan": 0.043478260869565216,
+     "PushOfficeChair": 0.14
+    },
+    "resets_per_episode": 1.6575342465753424
+   },
+   "10": {
+    "mu0": 1.094911412636904,
+    "sigma": 0.18467377552732858,
+    "eta": 1.4780432079510761,
+    "eta_over_sigma": 8.003535985174846,
+    "leave_one_out_false_alarms": 0.1232876712328767,
+    "leave_one_out_by_task": {
+     "OpenTrashCan": 0.0,
+     "PushOfficeChair": 0.18
+    },
+    "resets_per_episode": 1.3013698630136987
+   }
+  },
+  "c": {
+   "0.0": {
+    "mu0": 0.2522852558989931,
+    "sigma": 0.1737301320707893,
+    "eta": 1.6437156327028135,
+    "eta_over_sigma": 9.461315737865517,
+    "leave_one_out_false_alarms": 0.1232876712328767,
+    "leave_one_out_by_task": {
+     "OpenTrashCan": 0.0,
+     "PushOfficeChair": 0.18
+    },
+    "resets_per_episode": 0.9041095890410958
+   },
+   "0.1": {
+    "mu0": 0.2522852558989931,
+    "sigma": 0.1737301320707893,
+    "eta": 1.477148592500772,
+    "eta_over_sigma": 8.5025468805773,
+    "leave_one_out_false_alarms": 0.1232876712328767,
+    "leave_one_out_by_task": {
+     "OpenTrashCan": 0.043478260869565216,
+     "PushOfficeChair": 0.16
+    },
+    "resets_per_episode": 1.2465753424657535
+   },
+   "0.25": {
+    "mu0": 0.2522852558989931,
+    "sigma": 0.1737301320707893,
+    "eta": 1.4250295528795354,
+    "eta_over_sigma": 8.202546880577302,
+    "leave_one_out_false_alarms": 0.1095890410958904,
+    "leave_one_out_by_task": {
+     "OpenTrashCan": 0.043478260869565216,
+     "PushOfficeChair": 0.14
+    },
+    "resets_per_episode": 1.6575342465753424
+   },
+   "0.5": {
+    "mu0": 0.2522852558989931,
+    "sigma": 0.1737301320707893,
+    "eta": 1.3381644868441407,
+    "eta_over_sigma": 7.702546880577302,
+    "leave_one_out_false_alarms": 0.1095890410958904,
+    "leave_one_out_by_task": {
+     "OpenTrashCan": 0.043478260869565216,
+     "PushOfficeChair": 0.14
+    },
+    "resets_per_episode": 1.5616438356164384
+   },
+   "1.0": {
+    "mu0": 0.2522852558989931,
+    "sigma": 0.1737301320707893,
+    "eta": 1.0328308050432735,
+    "eta_over_sigma": 5.9450297581218035,
+    "leave_one_out_false_alarms": 0.1095890410958904,
+    "leave_one_out_by_task": {
+     "OpenTrashCan": 0.043478260869565216,
+     "PushOfficeChair": 0.14
+    },
+    "resets_per_episode": 0.9452054794520548
+   }
+  },
+  "alpha": {
+   "0.05": {
+    "mu0": 0.2522852558989931,
+    "sigma": 0.1737301320707893,
+    "eta": 2.9333031507661516,
+    "eta_over_sigma": 16.884250969031253,
+    "leave_one_out_false_alarms": 0.0547945205479452,
+    "leave_one_out_by_task": {
+     "OpenTrashCan": 0.0,
+     "PushOfficeChair": 0.08
+    },
+    "resets_per_episode": 1.6575342465753424
+   },
+   "0.1": {
+    "mu0": 0.2522852558989931,
+    "sigma": 0.1737301320707893,
+    "eta": 1.4250295528795354,
+    "eta_over_sigma": 8.202546880577302,
+    "leave_one_out_false_alarms": 0.1095890410958904,
+    "leave_one_out_by_task": {
+     "OpenTrashCan": 0.043478260869565216,
+     "PushOfficeChair": 0.14
+    },
+    "resets_per_episode": 1.6575342465753424
+   },
+   "0.2": {
+    "mu0": 0.2522852558989931,
+    "sigma": 0.1737301320707893,
+    "eta": 0.7828813764029208,
+    "eta_over_sigma": 4.506307380713453,
+    "leave_one_out_false_alarms": 0.2465753424657534,
+    "leave_one_out_by_task": {
+     "OpenTrashCan": 0.043478260869565216,
+     "PushOfficeChair": 0.34
+    },
+    "resets_per_episode": 1.6575342465753424
+   }
+  }
+ }
+}
