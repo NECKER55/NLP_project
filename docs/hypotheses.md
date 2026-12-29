@@ -148,3 +148,12 @@ Fatta dopo la settima, visti i soli `Cal_OK` (23 OpenTrashCan, 50 PushOfficeChai
 - **η e D:** quantile conforme pesato, il più piccolo valore con peso cumulato ≥ (1 − α)(M + 1) / M. Con pesi uguali coincide con la formula di prima.
 - La garanzia α vale (approssimativamente) per un episodio preso da un task scelto a caso, non per ogni task.
 - La versione non pesata si riporta accanto in E6.
+
+## Nona modifica del 29/12/2026 — precisazioni di E7
+Scritta e committata **prima** di confrontare successi e fallimenti (visti finora: esiti, durate, annotazioni e accel sui soli `Cal_OK`). Soglie di H4 e H5 invariate.
+
+- **Una sola soglia.** μ₀, σ, η sono quelli di E6 (tutto `Cal_OK`, pesato per task, tagliato a D + 4) e valgono anche per H5 e per le analisi sugli episodi interi: un monitor in tempo reale ne ha una sola. Il secondario "soglia dal solo livello 0" ricalcola μ₀, σ, η sul `Cal_OK` del livello 0, con la stessa finestra D + 4.
+- **Controllo "errore + 4" (aggiunta, senza verdetto).** Per ogni coppia (fallimento di `Test_Fail` con onset annotato, successo di `Holdout_OK`) si confronta il picco del CUSUM fino alla chiamata onset + 4, dentro la finestra D + 4; se il successo è già finito vale il suo picco finale. Il verdetto resta al controllo a pari durata della quinta modifica.
+- **"Battere le baseline".** Norma del chunk e dispersione passano per la stessa procedura di accel (calibrazione su `Cal_OK`, CUSUM, finestra D + 4). accel le batte se ha AUROC più alta di ciascuna; si riporta l'IC al 95% della differenza (stessi episodi ricampionati) e, se contiene 0, il vantaggio si dichiara non dimostrato. La durata resta valutata dal controllo a pari durata e dalla quota di allarmi prima di D. Se accel non batte norma o dispersione, H4 non è supportata.
+- **Allarmi in anticipo.** La detection del verdetto resta "un allarme in qualunque chiamata"; accanto si riporta la detection **senza** gli `early`.
+- **Intervalli.** Il verdetto usa i valori puntuali. Accanto al bootstrap sugli episodi si riporta un bootstrap sulle **scene** (task, livello, condizione iniziale; ricampionate dentro task e livello), perché i 10 tentativi di una scena si somigliano.
