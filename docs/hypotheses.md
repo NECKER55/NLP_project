@@ -157,3 +157,11 @@ Scritta e committata **prima** di confrontare successi e fallimenti (visti finor
 - **"Battere le baseline".** Norma del chunk e dispersione passano per la stessa procedura di accel (calibrazione su `Cal_OK`, CUSUM, finestra D + 4). accel le batte se ha AUROC più alta di ciascuna; si riporta l'IC al 95% della differenza (stessi episodi ricampionati) e, se contiene 0, il vantaggio si dichiara non dimostrato. La durata resta valutata dal controllo a pari durata e dalla quota di allarmi prima di D. Se accel non batte norma o dispersione, H4 non è supportata.
 - **Allarmi in anticipo.** La detection del verdetto resta "un allarme in qualunque chiamata"; accanto si riporta la detection **senza** gli `early`.
 - **Intervalli.** Il verdetto usa i valori puntuali. Accanto al bootstrap sugli episodi si riporta un bootstrap sulle **scene** (task, livello, condizione iniziale; ricampionate dentro task e livello), perché i 10 tentativi di una scena si somigliano.
+
+## Decima modifica del 30/12/2026 — E8: si fa solo C
+Scritta **dopo** aver visto i risultati di E7 (H4 e H5 smentite) e **prima** di calcolare accel senza CUSUM sui test. Si eseguono solo E8-C; E8-A, E8-B ed E9-Isaac **non si fanno**: con i risultati attuali non servono a questa analisi. E8-C è descrittivo, senza verdetto: i verdetti di H4 e H5 restano quelli di E7.
+
+- **accel grezzo:** allarme alla prima chiamata con `accel > η_grezzo`. η_grezzo è il quantile conforme pesato per task del massimo di accel di ogni episodio di `Cal_OK`, sulle prime D + 4 chiamate, con lo stesso α = 0,1 (cambia solo il CUSUM).
+- **accel + CUSUM:** quello di E7, invariato.
+- **Stessi episodi** (`Test_Fail`, `Holdout_OK`), finestra D + 4 ed episodi interi, con le categorie di E7 (`timely`, `late`, `early`, `missed`, `detected`).
+- **Fuoco:** i fallimenti che il CUSUM non becca o becca in ritardo (che cosa ne fa il grezzo) e i reset a 0 del CUSUM (in questi episodi fino all'allarme, o fino alla fine se non c'è allarme).
