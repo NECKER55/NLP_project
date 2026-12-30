@@ -1,0 +1,88 @@
+{
+ "episodes": 65,
+ "K": 10,
+ "window": 33,
+ "reruns": {
+  "OpenTrashCan": {
+   "cal_ok_episodes": 23,
+   "reruns": 34,
+   "successful_reruns": 22,
+   "calls_median_rerun_successes": 10.0,
+   "calls_median_campaign": 10.0
+  },
+  "PushOfficeChair": {
+   "cal_ok_episodes": 50,
+   "reruns": 77,
+   "successful_reruns": 43,
+   "calls_median_rerun_successes": 22.0,
+   "calls_median_campaign": 22.0
+  }
+ },
+ "replay_max_velocity_difference_same_seed": 0.0,
+ "accel": {
+  "all": {
+   "calls_in_window": 1307,
+   "std_across_seeds": 0.04529095084743299,
+   "std_total": 0.16106171414635434,
+   "share_of_variance_from_the_seed": 0.07907482566683842
+  },
+  "OpenTrashCan": {
+   "calls_in_window": 291,
+   "std_across_seeds": 0.046767851421811134,
+   "std_total": 0.15204268504650503,
+   "share_of_variance_from_the_seed": 0.09461582389391633
+  },
+  "PushOfficeChair": {
+   "calls_in_window": 1016,
+   "std_across_seeds": 0.044858983973450284,
+   "std_total": 0.16036649761554594,
+   "share_of_variance_from_the_seed": 0.07824769931209583
+  }
+ },
+ "calibration_per_seed": {
+  "mu0": {
+   "mean": 0.24304189715508046,
+   "std": 0.004106923462047846,
+   "min": 0.23723921110846857,
+   "max": 0.24963799501907946,
+   "campaign": 0.2522852558989931,
+   "campaign_same_episodes": 0.24899610091846963
+  },
+  "sigma": {
+   "mean": 0.1599904957128872,
+   "std": 0.0039263981096131,
+   "min": 0.15365800696704215,
+   "max": 0.1669955205952041,
+   "campaign": 0.1737301320707893,
+   "campaign_same_episodes": 0.16954294660341448
+  },
+  "eta": {
+   "mean": 1.2160270355043439,
+   "std": 0.12708438077640466,
+   "min": 1.056461975654175,
+   "max": 1.4607609365133731,
+   "campaign": 1.4250295528795354,
+   "campaign_same_episodes": 1.162207230001437
+  }
+ },
+ "with_the_campaign_threshold": {
+  "cusum_peak_std_across_seeds_over_eta": 0.10289313027426544,
+  "false_alarms_per_seed": [
+   0.046153846153846156,
+   0.06153846153846154,
+   0.06153846153846154,
+   0.06153846153846154,
+   0.07692307692307693,
+   0.07692307692307693,
+   0.06153846153846154,
+   0.06153846153846154,
+   0.06153846153846154,
+   0.06153846153846154
+  ],
+  "false_alarms_by_task": {
+   "OpenTrashCan": 0.0,
+   "PushOfficeChair": 0.09534883720930233
+  },
+  "episodes_whose_alarm_depends_on_the_seed": 3
+ }
+}

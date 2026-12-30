@@ -20,7 +20,7 @@
 \usepackage{tikz}
 \hypersetup{colorlinks=true, linkcolor=black, citecolor=blue, urlcolor=blue}
 \usetikzlibrary{arrows.meta, positioning, shapes.geometric, shapes.symbols, fit, backgrounds, calc, matrix}
-\graphicspath{{results/step1/}{../results/step1/}}
+\graphicspath{{results/step1/}{../results/step1/}{results/step2/}{../results/step2/}}
 
 \definecolor{primary}{RGB}{31, 78, 121}
 \definecolor{secondary}{RGB}{90, 120, 140}
@@ -87,4 +87,63 @@
 	
 	Si nota che, se dopo il \textit{patch} si sostituiscono i token immagine con quelli originali (curva arancione), il \textit{recovery} è \textbf{sempre in discesa e sempre minore} rispetto a quando, dopo il \textit{patch}, si sostituiscono con gli originali solo i token di testo patchati.
 	
+	\newpage
+	\section{Risultati fase 2}
+	Il grafico seguente mostra come sono stati suddivisi i dati: \textbf{400 rollout} per task e livello, con esito, tipi di successo e di fallimento e lo \textbf{split usato per il monitor}. I successi servono a \textbf{tarare} \texttt{accel} (calibrazione), mentre holdout, test recuperati e test falliti servono a \textbf{verificarlo}:
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.96\textwidth]{data_overview.png}
+		\caption{Distribuzione dei 400 rollout per task e livello: esito, tipi di successo e di fallimento, e suddivisione in calibrazione, holdout, test recuperati e test falliti.}
+	\end{figure}
+	Poiché l'ambiente di test \textit{MuJoCo} non renderizza le texture (per averle servirebbe collegarlo a \textit{Isaac}), \textit{psi-zero} deve riconoscere il mondo circostante su dati che non ha mai visto in addestramento. Per questo motivo \textbf{molti task non hanno avuto successi}, e per tarare e verificare \texttt{accel} sono stati usati \textbf{solo due task}. La taratura è stata fatta \textbf{su entrambi i task}, ma è stata comunque confrontata con quella sui \textbf{singoli task}.
+	\newline \newline
+	Come si vede dal grafico seguente, \textbf{testando la taratura con 5 o 9 esempi} l'intervallo di confidenza è molto largo o addirittura assente. Con \textbf{tutti gli episodi di calibrazione} la confidenza è invece nettamente maggiore: abbiamo quindi \textbf{abbastanza episodi per calibrare correttamente} \texttt{accel}.
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.96\textwidth]{e6_M.png}
+		\caption{Taratura di \texttt{accel} al variare del numero di episodi di calibrazione $M$ (tutti i task insieme). Sono mostrate le stime di $\mu_0$ ed $\eta$ con intervallo di confidenza e il tasso di falsi allarmi sugli episodi \textit{held-in} di calibrazione, confrontato con il livello $\alpha$.}
+	\end{figure}
+
+	Dal grafico seguente emerge inoltre che, quando \texttt{accel} è basso, la \textbf{variabilità fra i semi} tende a restare bassa, mentre quando \texttt{accel} è alto la sensibilità al seme aumenta. Questo si può spiegare con il fatto che, anche negli episodi tutti riusciti, la policy può aver commesso qualche errore e poi averlo recuperato. Come visto nel grafico precedente, la suddivisione tra successi non è perfettamente pulita: è un comportamento normale, ma va tenuto in considerazione.
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.96\textwidth]{e6_seeds.png}
+		\caption{Deviazione standard di \texttt{accel} fra i semi in funzione della sua media su 10 semi, per ogni chiamata e tutti i task insieme. Ogni punto è una chiamata.}
+	\end{figure}
+
+	Passiamo ora alla capacità di \texttt{accel + CUSUM} di rilevare i fallimenti. L'\textbf{AUROC è sopra la baseline}, ma i risultati \textbf{non sono soddisfacenti}: in tutti i task si resta intorno a \textbf{0{,}63}. Tra i singoli task il risultato è più promettente, ma per avere un detector \textbf{generalista} non è utile. Questo suggerisce che l'incertezza che porta all'errore \textbf{dipende dal task} e non è sintomo di incomprensione da parte del VLA. Infatti il VLA \textbf{sbaglia spesso con sicurezza}:
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.96\textwidth]{e7_auroc.png}
+		\caption{AUROC (intervallo di confidenza al 95\% sulle scene) di \texttt{accel + CUSUM} per tutti i task e per i singoli task, in tre varianti della finestra di valutazione: $D+4$ (lunghezze diverse), controllo a lunghezza uguale e fino all'onset $+4$. La linea tratteggiata indica il caso casuale (0{,}50).}
+	\end{figure}
+
+	Il grafico seguente mostra che, nella maggior parte dei casi, sia i \textbf{successi} sia i \textbf{fallimenti} hanno il picco del CUSUM \textbf{prima della soglia} che farebbe scattare l'allarme. Questo significa che \textbf{accel + CUSUM separa male successi e fallimenti}, e che i fallimenti hanno spesso valori massimi sotto soglia.
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.96\textwidth]{e7_peaks.png}
+		\caption{Distribuzione del picco CUSUM per episodio, per successi e fallimenti, per task e per le due varianti della finestra. La linea tratteggiata indica la soglia $\eta$.}
+	\end{figure}
+
+	Utile anche il grafico seguente, che indica \textbf{quando} \texttt{accel + CUSUM} individua temporalmente i fallimenti:
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.96\textwidth]{e7_delays.png}
+		\caption{Tempo dell'allarme rispetto all'onset del fallimento (in chiamate), per i fallimenti con allarme e onset noto, e percentuali di esito su tutti gli episodi di test.}
+	\end{figure}
+	Considerando solo \textit{PushOfficeChair}, molte volte il fallimento viene individuato \textbf{in anticipo}. È un risultato incoraggiante: dimostra che, quando il VLA compie un errore, spesso era già \textbf{incerto nelle azioni precedenti}, e la sua incertezza non nasce solo dopo l'errore. Resta però da dire che \textbf{buona parte dei fallimenti non viene rilevata}: per \textit{OpenTrashCan} \textbf{quasi il 100\% dei fallimenti non è stato rilevato}. Questo si spiega con il fatto che, essendo l'incertezza \textbf{dipendente dal task} (come detto sopra), nonostante il bilanciamento della taratura le soglie si sono adattate meglio a rilevare uno solo dei due task. Lo dimostrano i \textbf{falsi allarmi} di \textit{PushOfficeChair}, circa il \textbf{20\% dei successi}, che indicano una \textbf{soglia troppo bassa} per quel task, e una \textbf{soglia troppo alta} per \textit{OpenTrashCan}.
+
+	Infine, confrontando \texttt{accel} e \texttt{accel + CUSUM}, il risultato \textbf{cambia poco}: anzi, \texttt{accel} singolo \textbf{spesso performa meglio}, e l'intero meccanismo di CUSUM \textbf{non porta nessun vantaggio} in questo caso.
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.96\textwidth]{e8_ablation.png}
+		\caption{Ablazione su episodi interi: \texttt{accel} grezzo e \texttt{accel + CUSUM} a confronto, per esito del fallimento (tempestivo, in ritardo, precoce, mancato, rilevato) e falsi allarmi sui successi.}
+	\end{figure}
+
+	\subsection{Conclusioni e limiti}
+	In conclusione, \textbf{a differenza di quanto afferma il paper originale}, \texttt{accel} su \textit{psi-zero} non raggiunge i risultati attesi. Risulta comunque un metodo migliore e utile, ma \textbf{non ancora abbastanza soddisfacente}.
+
+	C'è però da considerare che questi esperimenti sono stati svolti in una condizione \textbf{difficile} per il modello, costretto a generare azioni in situazioni mai viste. Va ricordato che i modelli VLA sono spesso influenzati dalla \textbf{luminosità della scena} e da elementi che consideriamo marginali per la comprensione dei movimenti necessari a muoversi nello spazio.
+
+	Inoltre gli esperimenti sono stati effettuati con \textbf{Real Time Chunking} (\textit{RTC}), che forza il modello ad allinearsi con l'azione precedente. Senza RTC le prestazioni di successo del VLA peggiorerebbero nettamente, ma \texttt{accel} potrebbe essere più informativo per individuare il fallimento.
 \end{document}

@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.28 (TeX Live 2025/Debian) (preloaded format=pdflatex 2026.11.8)  26 DEC 2026 01:06
+This is pdfTeX, Version 3.141592653-2.6-1.40.28 (TeX Live 2025/Debian) (preloaded format=pdflatex 2026.11.8)  30 DEC 2026 18:34
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -1034,23 +1034,24 @@ LaTeX Font Info:    Trying to load font information for U+msb on input line 34.
 
 (/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsb.fd
 File: umsb.fd 2013/01/14 v3.01 AMS symbols B
-) (./progress.toc)
+) (./progress.toc
+LaTeX Font Info:    External font `lmex10' loaded for size
+(Font)              <10> on input line 5.
+LaTeX Font Info:    External font `lmex10' loaded for size
+(Font)              <7> on input line 5.
+LaTeX Font Info:    External font `lmex10' loaded for size
+(Font)              <5> on input line 5.
+)
 \tf@toc=\write5
 \openout5 = `progress.toc'.
 
-<../results/step1/e2_groups.png, id=12, 615.901pt x 224.4385pt>
+<../results/step1/e2_groups.png, id=22, 615.901pt x 224.4385pt>
 File: ../results/step1/e2_groups.png Graphic file (type png)
 <use ../results/step1/e2_groups.png>
 Package pdftex.def Info: ../results/step1/e2_groups.png  used on input line 40.
 
 (pdftex.def)             Requested size: 464.35223pt x 169.21886pt.
-LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <10> on input line 45.
-LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <7> on input line 45.
-LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <5> on input line 45.
-<../results/step1/e4_updates_cka.png, id=14, 585.7885pt x 211.5905pt>
+<../results/step1/e4_updates_cka.png, id=24, 585.7885pt x 211.5905pt>
 File: ../results/step1/e4_updates_cka.png Graphic file (type png)
 <use ../results/step1/e4_updates_cka.png>
 Package pdftex.def Info: ../results/step1/e4_updates_cka.png  used on input lin
@@ -1062,13 +1063,13 @@ e 48.
 {/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map}{/usr/share/texmf/fonts/enc/
 dvips/lm/lm-ec.enc}{/usr/share/texmf/fonts/enc/dvips/lm/lm-mathit.enc}{/usr/sha
 re/texmf/fonts/enc/dvips/lm/lm-rm.enc} <../results/step1/e2_groups.png>]
-<../results/step1/e4_present_vs_used.png, id=30, 693.3905pt x 224.4385pt>
+<../results/step1/e4_present_vs_used.png, id=40, 693.3905pt x 224.4385pt>
 File: ../results/step1/e4_present_vs_used.png Graphic file (type png)
 <use ../results/step1/e4_present_vs_used.png>
 Package pdftex.def Info: ../results/step1/e4_present_vs_used.png  used on input
  line 56.
 (pdftex.def)             Requested size: 464.35223pt x 150.3045pt.
-<../results/step1/e3_skip.png, id=31, 340.0705pt x 210.7875pt>
+<../results/step1/e3_skip.png, id=41, 340.0705pt x 210.7875pt>
 File: ../results/step1/e3_skip.png Graphic file (type png)
 <use ../results/step1/e3_skip.png>
 Package pdftex.def Info: ../results/step1/e3_skip.png  used on input line 65.
@@ -1086,39 +1087,91 @@ File: ../results/step1/e2_groups.png Graphic file (type png)
 Package pdftex.def Info: ../results/step1/e2_groups.png  used on input line 74.
 
 (pdftex.def)             Requested size: 464.35223pt x 169.21886pt.
-<../results/step1/e2_img_routes.png, id=41, 676.929pt x 224.4385pt>
+<../results/step1/e2_img_routes.png, id=51, 676.929pt x 224.4385pt>
 File: ../results/step1/e2_img_routes.png Graphic file (type png)
 <use ../results/step1/e2_img_routes.png>
 Package pdftex.def Info: ../results/step1/e2_img_routes.png  used on input line
  82.
 (pdftex.def)             Requested size: 464.35223pt x 153.96204pt.
- [3 <../results/step1/e3_skip.png>] [4 <../results/step1/e2_img_routes.png>] (.
-/progress.aux)
+ [3 <../results/step1/e3_skip.png>] [4 <../results/step1/e2_img_routes.png>]
+<../results/step2/data_overview.png, id=66, 686.565pt x 831.105pt>
+File: ../results/step2/data_overview.png Graphic file (type png)
+<use ../results/step2/data_overview.png>
+Package pdftex.def Info: ../results/step2/data_overview.png  used on input line
+ 95.
+(pdftex.def)             Requested size: 464.35223pt x 562.10033pt.
+<../results/step2/e6_M.png, id=67, 317.185pt x 391.4625pt>
+File: ../results/step2/e6_M.png Graphic file (type png)
+<use ../results/step2/e6_M.png>
+Package pdftex.def Info: ../results/step2/e6_M.png  used on input line 103.
+(pdftex.def)             Requested size: 464.35223pt x 573.14325pt.
+
+Underfull \hbox (badness 10000) in paragraph at lines 98--105
+
+ []
+
+[5 <../results/step2/data_overview.png>]
+<../results/step2/e6_seeds.png, id=74, 313.17pt x 224.4385pt>
+File: ../results/step2/e6_seeds.png Graphic file (type png)
+<use ../results/step2/e6_seeds.png>
+Package pdftex.def Info: ../results/step2/e6_seeds.png  used on input line 110.
+
+(pdftex.def)             Requested size: 464.35223pt x 332.79732pt.
+ [6 <../results/step2/e6_M.png>]
+<../results/step2/e7_auroc.png, id=81, 390.258pt x 197.538pt>
+File: ../results/step2/e7_auroc.png Graphic file (type png)
+<use ../results/step2/e7_auroc.png>
+Package pdftex.def Info: ../results/step2/e7_auroc.png  used on input line 117.
+
+(pdftex.def)             Requested size: 464.35223pt x 235.04599pt.
+
+[7 <../results/step2/e6_seeds.png>]
+<../results/step2/e7_peaks.png, id=89, 500.269pt x 318.791pt>
+File: ../results/step2/e7_peaks.png Graphic file (type png)
+<use ../results/step2/e7_peaks.png>
+Package pdftex.def Info: ../results/step2/e7_peaks.png  used on input line 124.
+
+(pdftex.def)             Requested size: 464.35223pt x 295.91316pt.
+<../results/step2/e7_delays.png, id=90, 646.0135pt x 327.2225pt>
+File: ../results/step2/e7_delays.png Graphic file (type png)
+<use ../results/step2/e7_delays.png>
+Package pdftex.def Info: ../results/step2/e7_delays.png  used on input line 131
+.
+(pdftex.def)             Requested size: 464.35223pt x 235.21056pt.
+ [8 <../results/step2/e7_auroc.png> <../results/step2/e7_peaks.png>]
+<../results/step2/e8_ablation.png, id=99, 476.982pt x 222.0295pt>
+File: ../results/step2/e8_ablation.png Graphic file (type png)
+<use ../results/step2/e8_ablation.png>
+Package pdftex.def Info: ../results/step2/e8_ablation.png  used on input line 1
+39.
+(pdftex.def)             Requested size: 464.35223pt x 216.15431pt.
+ [9 <../results/step2/e7_delays.png> <../results/step2/e8_ablation.png>] [10] (
+./progress.aux)
  ***********
 LaTeX2e <2025-11-01>
 L3 programming layer <2026-01-19>
  ***********
 Package rerunfilecheck Info: File `progress.out' has not changed.
-(rerunfilecheck)             Checksum: 3AD2D10D57B9E129C54E27233EB53977;129.
+(rerunfilecheck)             Checksum: 3A2BD98E97ED478F28E463E22844B0B4;421.
  ) 
 Here is how much of TeX's memory you used:
- 35412 strings out of 469503
- 819135 string characters out of 5469596
- 1320288 words of memory out of 5000000
- 63479 multiletter control sequences out of 15000+600000
- 678351 words of font info for 81 fonts, out of 8000000 for 9000
+ 35493 strings out of 469503
+ 821407 string characters out of 5469596
+ 1321326 words of memory out of 5000000
+ 63545 multiletter control sequences out of 15000+600000
+ 681349 words of font info for 82 fonts, out of 8000000 for 9000
  14 hyphenation exceptions out of 8191
- 99i,7n,118p,781b,464s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 99i,7n,118p,984b,489s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/share/texmf/fonts/type1/public/lm/lmbx10.pfb></usr/share/texmf/fonts/ty
 pe1/public/lm/lmbx12.pfb></usr/share/texmf/fonts/type1/public/lm/lmmi10.pfb></u
 sr/share/texmf/fonts/type1/public/lm/lmr10.pfb></usr/share/texmf/fonts/type1/pu
 blic/lm/lmr12.pfb></usr/share/texmf/fonts/type1/public/lm/lmr7.pfb></usr/share/
 texmf/fonts/type1/public/lm/lmri10.pfb></usr/share/texmf/fonts/type1/public/lm/
 lmtt10.pfb>
-Output written on progress.pdf (4 pages, 569142 bytes).
+Output written on progress.pdf (10 pages, 1063417 bytes).
 PDF statistics:
- 101 PDF objects out of 1000 (max. 8388607)
- 67 compressed objects within 1 object stream
- 13 named destinations out of 1000 (max. 500000)
- 46 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 161 PDF objects out of 1000 (max. 8388607)
+ 106 compressed objects within 2 object streams
+ 28 named destinations out of 1000 (max. 500000)
+ 97 words of extra memory for PDF output out of 10000 (max. 10000000)
 
