@@ -42,26 +42,6 @@
    "calls": 12756,
    "episodes_that_differ": 0,
    "episodes_with_alarm": 84
-  },
-  "recorded_velocities_generate_the_actions_OpenTrashCan": {
-   "passed": true,
-   "max_error": 0.031123876571655273,
-   "frozen_rows": 7
-  },
-  "actions_identical_with_and_without_recording_OpenTrashCan": {
-   "passed": true,
-   "max_difference": 0.0,
-   "calls": 6
-  },
-  "recorded_velocities_generate_the_actions_PushOfficeChair": {
-   "passed": true,
-   "max_error": 0.02916717529296875,
-   "frozen_rows": 7
-  },
-  "actions_identical_with_and_without_recording_PushOfficeChair": {
-   "passed": true,
-   "max_difference": 0.0,
-   "calls": 6
   }
  },
  "cal_ok_description": {
